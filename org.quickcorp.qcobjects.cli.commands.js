@@ -40,3 +40,4 @@ const Handlebars = require("handlebars");
 
 // plugin commands here
 require(absolutePath+"/org.quickcorp.qcobjects.cli.commands.version");
+require(absolutePath+"/org.quickcorp.qcobjects.cli.commands.jira");
