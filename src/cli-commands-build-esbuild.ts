@@ -90,7 +90,7 @@ const nameToExtension = (name: string, ext: string, settings: BuildOptions): str
 
 // Function to add .cjs and .mjs extensions to import/export/require statements
 const addExtensions = (filePath: string, toExt: string, settings: BuildOptions): void => {
-  const content = readFileSync(filePath, 'utf8');
+  const content = readFileSync(filePath, "utf8");
   const updatedContent = content
     .replace(/(from\s+['"])(.*?)(['"])/g, (match, p1, p2, p3) => {
       return `${p1}${nameToExtension(p2, toExt, settings)}${p3}`;
@@ -104,7 +104,7 @@ const addExtensions = (filePath: string, toExt: string, settings: BuildOptions):
     .replace(/(require\s*\(\s*['"])(.*?)(['"]\s*\))/g, (match, p1, p2, p3) => {
       return `${p1}${nameToExtension(p2, toExt, settings)}${p3}`;
     });
-  writeFileSync(filePath, updatedContent, 'utf8');
+  writeFileSync(filePath, updatedContent, "utf8");
 };
 
 const copyDir = async (source: string, dest: string, exclude: string[]): Promise<void> => {
@@ -157,13 +157,13 @@ const copyDir = async (source: string, dest: string, exclude: string[]): Promise
 };
 
 const ignorePlugin = {
-  name: 'transform-qcobjects-imports',
+  name: "transform-qcobjects-imports",
   setup(build: any) {
     build.onResolve({ filter: /^(qcobjects|qcobjects-sdk)$/ }, (args: any) => {
-      if (args.kind === 'dynamic-import') {
+      if (args.kind === "dynamic-import") {
         return { 
           path: args.path,
-          namespace: 'qcobjects-transform'
+          namespace: "qcobjects-transform"
         };
       }
       return {
@@ -172,8 +172,8 @@ const ignorePlugin = {
       };
     });
 
-    build.onResolve({ filter: /.*/, namespace: 'file' }, (args: any) => {
-      if (args.kind === 'dynamic-import') {
+    build.onResolve({ filter: /.*/, namespace: "file" }, (args: any) => {
+      if (args.kind === "dynamic-import") {
         return {
           external: true,
           path: args.path
@@ -182,12 +182,12 @@ const ignorePlugin = {
       return null;
     });
 
-    build.onLoad({ filter: /.*/, namespace: 'qcobjects-transform' }, (args: any) => {
+    build.onLoad({ filter: /.*/, namespace: "qcobjects-transform" }, (args: any) => {
       return {
         contents: `
           module.exports = __toESM(require("${args.path}"), true);
         `,
-        loader: 'js'
+        loader: "js"
       };
     });
   }
@@ -209,7 +209,7 @@ export class CommandHandler extends InheritClass {
           logger.info("[build:esbuild] Starting esbuild process...");
 
           // Get all TypeScript entry points
-          const entryPoints = glob.sync('src/**/*.ts');
+          const entryPoints = glob.sync("src/**/*.ts");
 
           // Copy templates
           await copyDir("./src/templates", "./build/templates", []);
@@ -249,28 +249,28 @@ export class CommandHandler extends InheritClass {
             plugins: [
               ignorePlugin,
               {
-                name: 'transform-dynamic-imports',
+                name: "transform-dynamic-imports",
                 setup(build: any) {
                   build.onEnd(() => {
-                    const files = glob.sync('public/cjs/**/*.cjs');
+                    const files = glob.sync("public/cjs/**/*.cjs");
                     for (const file of files) {
-                      let content = readFileSync(file, 'utf8');
+                      let content = readFileSync(file, "utf8");
                       content = content.replace(
                         /await\s+import\(['"]([^'"]+)['"]\)/g,
-                        '__toESM(require("$1"), true)'
+                        "__toESM(require(\"$1\"), true)"
                       );
-                      writeFileSync(file, content, 'utf8');
+                      writeFileSync(file, content, "utf8");
                     }
                   });
                 }
               },
               {
-                name: 'add-extensions',
+                name: "add-extensions",
                 setup(build: any) {
                   build.onEnd(() => {
                     entryPoints.forEach((entry: string) => {
-                      const outputFilePath = path.join('./public/cjs', entry.replace('src/', '').replace('.ts', '.cjs'));
-                      addExtensions(outputFilePath, '.cjs', cjsSettings);
+                      const outputFilePath = path.join("./public/cjs", entry.replace("src/", "").replace(".ts", ".cjs"));
+                      addExtensions(outputFilePath, ".cjs", cjsSettings);
                     });
                   });
                 }
@@ -288,33 +288,33 @@ export class CommandHandler extends InheritClass {
             },
             plugins: [
               {
-                name: 'transform-requires',
+                name: "transform-requires",
                 setup(build: any) {
                   build.onEnd(() => {
-                    const files = glob.sync('public/esm/**/*.mjs');
+                    const files = glob.sync("public/esm/**/*.mjs");
                     for (const file of files) {
-                      let content = readFileSync(file, 'utf8');
+                      let content = readFileSync(file, "utf8");
                       // Transform require statements to dynamic imports
                       content = content.replace(
                         /const\s+{([^}]+)}\s*=\s*require\(['"]([^'"]+)['"]\)/g,
-                        'import { $1 } from "$2"'
+                        "import { $1 } from \"$2\""
                       );
                       content = content.replace(
                         /const\s+([^=]+)\s*=\s*require\(['"]([^'"]+)['"]\)/g,
-                        'import $1 from "$2"'
+                        "import $1 from \"$2\""
                       );
-                      writeFileSync(file, content, 'utf8');
+                      writeFileSync(file, content, "utf8");
                     }
                   });
                 }
               },
               {
-                name: 'add-extensions',
+                name: "add-extensions",
                 setup(build: any) {
                   build.onEnd(() => {
                     entryPoints.forEach((entry: string) => {
-                      const outputFilePath = path.join('./public/esm', entry.replace('src/', '').replace('.ts', '.mjs'));
-                      addExtensions(outputFilePath, '.mjs', esmSettings);
+                      const outputFilePath = path.join("./public/esm", entry.replace("src/", "").replace(".ts", ".mjs"));
+                      addExtensions(outputFilePath, ".mjs", esmSettings);
                     });
                   });
                 }
@@ -372,4 +372,4 @@ export class CommandHandler extends InheritClass {
 
 Package("com.qcobjects.cli.commands.build.esbuild", [
   CommandHandler
-]); 
+]);
