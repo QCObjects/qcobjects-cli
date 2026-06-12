@@ -127,9 +127,9 @@
   },
   "homepage": "https://qcobjects.dev",
   "bin": {
-    "qco": "bin/qcobjects-cli.js",
-    "qcobjects": "bin/qcobjects-cli.js",
-    "qcobjects-cli": "bin/qcobjects-cli.js",
+    "qco": "public/cjs/qcobjects-cli.js",
+    "qcobjects": "public/cjs/qcobjects-cli.js",
+    "qcobjects-cli": "public/cjs/qcobjects-cli.js",
     "qcobjects-server": "public/cjs/qcobjects-http2-server.js",
     "qcobjects-http2-server": "public/cjs/qcobjects-http2-server.js",
     "qcobjects-shell": "public/cjs/qcobjects-shell.js",
