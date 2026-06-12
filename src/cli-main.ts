@@ -117,13 +117,16 @@ export class SwitchCommander extends InheritClass {
             switchCommander.copyTemplate(path.resolve(findPackageNodePath(appTemplateName), appTemplateName), path.resolve(CONFIG.get("projectPath"), "./"))
               .then(() => {
 
-                exec("npm uninstall " + appTemplateName + " --save && npm cache verify", err => {
+                exec("npm uninstall " + appTemplateName + " --save", err => {
                   if (err) {
                     throw Error(err.message);
                     // eslint-disable-next-line no-unreachable
                     process.exit(1);
                     return;
                   }
+                  exec("npm cache verify", () => {
+                    // non-fatal — cache verify failures are ignored
+                  });
 
                   /*
                   switchCommander.generateServiceWorker(appName)
@@ -134,13 +137,14 @@ export class SwitchCommander extends InheritClass {
                   execSync("npm install --save-dev --legacy-peer-deps qcobjects-cli ");
                 });
 
-                exec("npm cache verify && npm i --legacy-peer-deps ", (err) => {
-                  if (err) {
-                    throw Error(err.message);
-                    // eslint-disable-next-line no-unreachable
-                    process.exit(1);
-                    return;
-                  }
+                exec("npm cache verify", () => {
+                  exec("npm i --legacy-peer-deps ", (err) => {
+                    if (err) {
+                      throw Error(err.message);
+                      // eslint-disable-next-line no-unreachable
+                      process.exit(1);
+                      return;
+                    }
 
                   logger.info("Good! Your application is done. You can play with QCObjects now!");
 
@@ -156,6 +160,9 @@ export class SwitchCommander extends InheritClass {
                       "User-Agent": "qcobjects-cli"
                     };
                     githubService.done = () => { };
+                    githubService.fail = () => {
+                      logger.debug("Could not fetch .gitignore from GitHub, skipping.");
+                    };
                     serviceLoader(githubService)
                       .then(({ service }: { service: any }) => {
                         fs.writeFileSync(path.resolve(CONFIG.get("projectPath"), "./.gitignore"), service.template);
