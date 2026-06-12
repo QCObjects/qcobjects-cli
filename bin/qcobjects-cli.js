@@ -24,13 +24,6 @@ const entryMap = {
   "qcobjects-cli": "../public/cjs/qcobjects-cli",
   "qcobjects": "../public/cjs/qcobjects-cli",
   "qco": "../public/cjs/qcobjects-cli",
-  "qcobjects-server": "../public/cjs/qcobjects-http2-server",
-  "qcobjects-http2-server": "../public/cjs/qcobjects-http2-server",
-  "qcobjects-shell": "../public/cjs/qcobjects-shell",
-  "qcobjects-createcert": "../public/cjs/qcobjects-createcert",
-  "qcobjects-gae-server": "../public/cjs/qcobjects-gae-http-server",
-  "qcobjects-http-server": "../public/cjs/qcobjects-http-server",
-  "qcobjects-collab": "../public/cjs/qcobjects-collab",
 };
 
 const binName = path.basename(process.argv[1], ".js");
