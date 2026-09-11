@@ -1,6 +1,6 @@
 {
   "name": "qcobjects-cli",
-  "version": "2.5.159",
+  "version": "2.6.0",
   "description": "qcobjects cli command line tool",
   "main": "public/cjs/index.js",
   "module": "public/esm/index.mjs",
@@ -75,7 +75,7 @@
       "import": "./public/esm/cli-commands.mjs"
     }
   },
-  "license": "LGPL-3.0",
+  "license": "MIT",
   "scripts": {
     "build": "npm run build:ts-types && npm run build:ts && npm run build:esbuild",
     "build:ts": "npm test && node ./transpile.js tsconfig.json",
