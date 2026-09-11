@@ -1,4 +1,9 @@
-![logo](https://qcobjects.dev/qcobjects_01.png)
+> **Official repository.** This is the maintained QCObjects CLI
+> (MIT license). Normative specifications live in
+> [QCObjects/product-specs](https://github.com/QCObjects/product-specs)
+> ([docs](https://qcobjects.github.io/product-specs/)).
+>
+> ![logo](https://qcobjects.dev/qcobjects_01.png)
 
 Learn more about QCObjects framework in [https://qcobjects.dev](https://qcobjects.dev)
 
