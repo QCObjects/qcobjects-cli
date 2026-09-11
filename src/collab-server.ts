@@ -1,6 +1,6 @@
 "use strict";
 /**
- * QCObjects CLI 2.5
+ * QCObjects Framework CLI
  * ________________
  *
  * Author: Jean Machuca <correojean@gmail.com>

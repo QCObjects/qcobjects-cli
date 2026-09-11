@@ -1,5 +1,5 @@
 /**
- * QCObjects CLI 2.3.x
+ * QCObjects Framework CLI
  * ________________
  *
  * Author: Jean Machuca <correojean@gmail.com>
