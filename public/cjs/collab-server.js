@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CollabServer = void 0;
 /**
- * QCObjects CLI 2.5
+ * QCObjects Framework CLI
  * ________________
  *
  * Author: Jean Machuca <correojean@gmail.com>
