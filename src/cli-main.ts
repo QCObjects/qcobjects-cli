@@ -173,6 +173,8 @@ export class SwitchCommander extends InheritClass {
                   console.log(data);
                 });
 
+                });
+
               })
               .catch((e: any) => {
                 console.log(e);
