@@ -144,7 +144,7 @@ export class SwitchCommander extends InheritClass {
                     logger.info("Test certificates generated");
 
                     const githubService = New(Service);
-                    githubService.url = "https://raw.githubusercontent.com/QuickCorp/QCObjects/main/.gitignore";
+                    githubService.url = "https://raw.githubusercontent.com/QCObjects/QCObjects/main/.gitignore";
                     githubService.headers = {
                       Accept: "application/vnd.github+json",
                       "X-GitHub-Api-Version": "2022-11-28",
