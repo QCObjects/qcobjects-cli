@@ -5,17 +5,8 @@
  * Author: Jean Machuca <correojean@gmail.com>
  *
  * Cross Browser Javascript Framework for MVC Patterns
- * QuickCorp/QCObjects is licensed under the
- * GNU Lesser General Public License v3.0
- * [LICENSE] (https://github.com/QuickCorp/QCObjects/blob/master/LICENSE.txt)
- *
- * Permissions of this copyleft license are conditioned on making available
- * complete source code of licensed works and modifications under the same
- * license or the GNU GPLv3. Copyright and license notices must be preserved.
- * Contributors provide an express grant of patent rights. However, a larger
- * work using the licensed work through interfaces provided by the licensed
- * work may be distributed under different terms and without source code for
- * the larger work.
+ * QCObjects is licensed under the MIT License
+ * [LICENSE] (https://github.com/QCObjects/qcobjects-cli/blob/main/LICENSE.txt)
  *
  * Copyright (C) 2015 Jean Machuca,<correojean@gmail.com>
  *
@@ -63,11 +54,12 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.buildEsbuild = exports.buildTypescript = exports.publishStatic = exports.jiraCommand = exports.versionCommand = void 0;
+exports.lintCommand = exports.buildEsbuild = exports.buildTypescript = exports.publishStatic = exports.jiraCommand = exports.versionCommand = void 0;
 // plugin commands here
 exports.versionCommand = __importStar(require("./cli-commands-version"));
 exports.jiraCommand = __importStar(require("./cli-commands-jira"));
 exports.publishStatic = __importStar(require("./cli-commands-publish-static"));
 exports.buildTypescript = __importStar(require("./cli-commands-build-typescript"));
 exports.buildEsbuild = __importStar(require("./cli-commands-build-esbuild"));
+exports.lintCommand = __importStar(require("./cli-commands-lint"));
 //# sourceMappingURL=cli-commands.js.map
