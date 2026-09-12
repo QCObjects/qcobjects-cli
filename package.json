@@ -139,10 +139,14 @@
     "qcobjects-collab": "public/cjs/qcobjects-collab.js"
   },
   "dependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.70.0",
+    "@typescript-eslint/parser": "^8.0.0",
     "commander": "^10.0.1",
     "esbuild": "^0.28.0",
     "esbuild-plugin-alias": "^0.2.1",
+    "eslint": "^9.0.0",
     "glob": "^8.0.3",
+    "globals": "^15.11.0",
     "mime": "^2.6.0",
     "typescript": "^5.7.2",
     "yaml": "^2.6.0"
@@ -158,8 +162,7 @@
     "@types/jasmine": "^5.1.4",
     "@types/mime": "^3.0.4",
     "@types/node": "^22.10.2",
-    "@typescript-eslint/eslint-plugin": "^5.58.0",
-    "@typescript-eslint/parser": "^5.58.0",
+    "@typescript-eslint/parser": "^8.0.0",
     "eslint": "^8.56.0",
     "eslint-config-prettier": "^8.10.0",
     "eslint-config-semistandard": "^17.0.0",
