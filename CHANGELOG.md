@@ -2,6 +2,13 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.6.2
+
+	- New built-in lint command: qcobjects lint [targets...]
+	- Ships QCObjects default ESLint 9 flat settings; app overrides via eslint.config.*
+	- Bundled @typescript-eslint parser + plugin; legacy .eslintrc detection with migration warning
+	- Runtime deps: eslint@9, globals@15, @typescript-eslint/eslint-plugin@8, @typescript-eslint/parser@8
+
 ## v2.6.1
 
 	- Build fixes: unbalanced exec callback in create flow (unblocks esbuild + npm publish)
