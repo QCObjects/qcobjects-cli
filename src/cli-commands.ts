@@ -28,3 +28,4 @@ export * as jiraCommand from "./cli-commands-jira";
 export * as publishStatic from "./cli-commands-publish-static";
 export * as buildTypescript from "./cli-commands-build-typescript";
 export * as buildEsbuild from "./cli-commands-build-esbuild";
+export * as lintCommand from "./cli-commands-lint";
