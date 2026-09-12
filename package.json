@@ -1,6 +1,6 @@
 {
   "name": "qcobjects-cli",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "description": "qcobjects cli command line tool",
   "main": "public/cjs/index.js",
   "module": "public/esm/index.mjs",
