@@ -49,13 +49,13 @@ class Main extends InheritClass {
       __dirname:"./",
       __filename:"qcobjects-shell-file.js"
     };
-    global.context = vm.createContext(sandbox);
+    (globalThis as any).context = vm.createContext(sandbox);
     
     const runScript = (code: string,logOutput=false)=>{
       const options = {filename:sandbox.__filename};
     
       const backgroundRunScript = (code: string):any=>{
-        var output = vm.runInContext(code,global.context,options);
+        var output = vm.runInContext(code,(globalThis as any).context,options);
         return output;
       };
     
