@@ -24,7 +24,7 @@ import "qcobjects";
 import {readFileSync} from "node:fs";
 import path from "node:path";
 import fs from "node:fs";
-import { CONFIG, global, logger, _Crypt, findPackageNodePath, Export, _DataStringify, Processor } from "qcobjects";
+import { CONFIG, global, logger, _Crypt, findPackageNodePath, Export, _DataStringify, Processor, set } from "qcobjects";
 
 export const __get_version__ = () => {
 
@@ -196,7 +196,7 @@ const __load_default_settings__ = () => {
     setDevMode(CONFIG.get("devmode", ""));
 
     if (typeof CONFIG.get("backend") !== "undefined") {
-      global.set("backendAvailable", true);
+      set("backendAvailable", true);
     }
 
     if (typeof CONFIG.get("basePath") !== "undefined") {
