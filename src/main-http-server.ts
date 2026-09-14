@@ -22,7 +22,7 @@
 "use strict";
 import os from "node:os";
 import path from "node:path";
-import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, global, ClassFactory, Export } from "qcobjects";
+import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, get, ClassFactory, Export } from "qcobjects";
 import fs from "fs";
 import mime from "mime";
 import http from "http";
@@ -428,7 +428,7 @@ export class HTTPServer extends InheritClass {
 
     this.server.on("error", (err: any) => console.error(err));
 
-    if (global.get("backendAvailable")) {
+    if (get("backendAvailable")) {
       logger.info("Loading backend interceptors...");
       const interceptors = CONFIG.get("backend", {}).interceptors;
       if (typeof interceptors !== "undefined") {
@@ -492,7 +492,7 @@ export class HTTPServer extends InheritClass {
 
       logger.debug(PipeLog.pipe(this.request));
 
-      if (global.get("backendAvailable")) {
+      if (get("backendAvailable")) {
         logger.info("Backend Legacy Microservices Available...");
 
         logger.info("Loading backend routes...");

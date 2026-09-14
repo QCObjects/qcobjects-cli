@@ -20,7 +20,8 @@
 /*eslint strict: "off"*/
 /*eslint no-mixed-operators: "off"*/
 /*eslint no-undef: "off"*/
-import { CONFIG, Package, InheritClass, logger, global } from "qcobjects";
+import { CONFIG, Package, InheritClass, logger } from "qcobjects";
+const global = globalThis as any;
 import os from "os";
 import fs from "fs";
 import net from "node:net";
