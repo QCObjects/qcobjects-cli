@@ -21,7 +21,7 @@
 /*eslint no-undef: "off"*/
 "use strict";
 
-import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, global, ClassFactory } from "qcobjects";
+import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, get, ClassFactory } from "qcobjects";
 
 import mime from "mime";
 import path from "node:path";
@@ -248,7 +248,7 @@ export class HTTP2Server extends InheritClass {
 
     });
 
-    if (global.get("backendAvailable")) {
+    if (get("backendAvailable")) {
       logger.info("Loading backend interceptors...");
       const interceptors = CONFIG.get("backend", {}).interceptors;
       if (typeof interceptors !== "undefined") {
@@ -330,7 +330,7 @@ export class HTTP2Server extends InheritClass {
 
       logger.debug(PipeLog.pipe(this.request));
 
-      if (global.get("backendAvailable")) {
+      if (get("backendAvailable")) {
         logger.info("Backend Microservices Available...");
 
         logger.info("Loading backend routes...");
