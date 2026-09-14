@@ -23,7 +23,7 @@
 import "qcobjects";
 
 export * as EnterpriseCommands from "./enterprise-commands";
-import { Component, CONFIG, findPackageNodePath, InheritClass, logger, New, Service, serviceLoader, global, Package, Export } from "qcobjects";
+import { Component, CONFIG, findPackageNodePath, InheritClass, logger, New, Service, serviceLoader, _top, Package, Export } from "qcobjects";
 import { QCObjectsEnterprise } from "./enterprise-commands";
 export * as QuickCorpServices from "./api-client_services";
 import { QuickCorpCloud } from "./api-client_services";
@@ -37,7 +37,7 @@ import commander from "commander";
 const templatePwaPath = path.resolve(__dirname, "./templates/pwa/") + "/";
 
 export const getPluginCommandsList = () => {
-  return global.ClassesList?.filter((c: { packageName: string; }) => c.packageName.startsWith("com.qcobjects.cli.commands."))
+  return _top.ClassesList?.filter((c: { packageName: string; }) => c.packageName.startsWith("com.qcobjects.cli.commands."))
     .filter((p: { classFactory: { name: string; }; }) => p.classFactory.name.endsWith("CommandHandler"));
 };
 

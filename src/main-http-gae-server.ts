@@ -20,7 +20,7 @@
 /*eslint no-mixed-operators: "off"*/
 /*eslint no-undef: "off"*/
 "use strict";
-import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, global, ClassFactory, Export } from "qcobjects";
+import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, get, ClassFactory, Export } from "qcobjects";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs";
@@ -74,7 +74,7 @@ export class HTTPServer extends InheritClass {
 
     server?.on("error", (err: any) => console.error(err));
 
-    if (global.get("backendAvailable")) {
+    if (get("backendAvailable")) {
       logger.info("Loading backend interceptors...");
       const interceptors = CONFIG.get("backend", {}).interceptors;
       if (typeof interceptors !== "undefined") {
@@ -139,7 +139,7 @@ export class HTTPServer extends InheritClass {
 
       logger.debug(PipeLog.pipe(this.request));
 
-      if (global.get("backendAvailable")) {
+      if (get("backendAvailable")) {
         logger.info("Backend GAE Microservices Available");
         const routes = CONFIG.get("backend").routes;
         const selectedRoute = routes.filter((route: { path: string; }) => {
