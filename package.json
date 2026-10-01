@@ -1,6 +1,6 @@
 {
   "name": "qcobjects-cli",
-  "version": "2.6.2",
+  "version": "2.7.2",
   "description": "qcobjects cli command line tool",
   "main": "public/cjs/index.js",
   "module": "public/esm/index.mjs",
@@ -152,8 +152,8 @@
     "yaml": "^2.6.0"
   },
   "peerDependencies": {
-    "qcobjects": ">=2.5.142",
-    "qcobjects-sdk": ">=2.5.105"
+    "qcobjects": ">=2.7.2 <3.0.0",
+    "qcobjects-sdk": ">=2.7.2 <3.0.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^2.1.4",
@@ -174,8 +174,8 @@
     "hint": "^2.0.0",
     "install": "^0.13.0",
     "jasmine": "^3.7.0",
-    "qcobjects": ">=2.5.142",
-    "qcobjects-sdk": ">=2.5.105",
+    "qcobjects": ">=2.7.2 <3.0.0",
+    "qcobjects-sdk": ">=2.7.2 <3.0.0",
     "ts-node": "^10.9.2",
     "typescript-eslint": "^8.18.1"
   },
