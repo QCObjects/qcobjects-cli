@@ -4,7 +4,7 @@ import "qcobjects";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import fs from "node:fs";
-import { CONFIG, global, logger, _Crypt, findPackageNodePath, Export } from "qcobjects";
+import { CONFIG, global, logger, _Crypt, findPackageNodePath, Export, Processor, set } from "qcobjects";
 const __get_version__ = /* @__PURE__ */ __name(() => {
   const absolutePath = path.resolve(__dirname, "./");
   const package_config_path = path.resolve(process.cwd(), "package.json");
@@ -41,9 +41,23 @@ Export(__get_version__);
 Export(__get_version_string__);
 Export(getProjectPath);
 const __load_default_settings__ = /* @__PURE__ */ __name(() => {
-  CONFIG.set("domain", "$ENV(DOMAIN)");
-  CONFIG.set("certificate_provider", "$ENV(CERTIFICATE_PROVIDER)");
-  CONFIG.set("devmode", "$ENV(DEVMODE)");
+  function ENV(_component, arg) {
+    if (typeof process === "undefined") {
+      return "";
+    }
+    const commaIndex = arg.indexOf(",");
+    if (commaIndex === -1) {
+      return process.env[arg.trim()] ?? "";
+    }
+    const varName = arg.substring(0, commaIndex).trim();
+    const defaultValue = arg.substring(commaIndex + 1).trim();
+    return process.env[varName] ?? defaultValue;
+  }
+  __name(ENV, "ENV");
+  Processor.setProcessor(ENV);
+  CONFIG.set("domain", "$ENV(DOMAIN,localhost)");
+  CONFIG.set("certificate_provider", "$ENV(CERTIFICATE_PROVIDER,self_signed)");
+  CONFIG.set("devmode", "$ENV(DEVMODE,info)");
   CONFIG.set("autodiscover", true);
   CONFIG.set("autodiscover_commands", true);
   CONFIG.set("autodiscover_handlers", true);
@@ -58,18 +72,18 @@ const __load_default_settings__ = /* @__PURE__ */ __name(() => {
   CONFIG.set("private-key-pem", "$config(domain)-privkey.pem");
   CONFIG.set("private-cert-pem", "$config(domain)-cert.pem");
   CONFIG.set("enableShellCommands", true);
-  CONFIG.set("OPENAI_API_KEY", "$ENV(OPENAI_API_KEY)");
+  CONFIG.set("OPENAI_API_KEY", "$ENV(OPENAI_API_KEY,)");
   const backend = {
     db_engine: {
-      name: "$ENV(ENGINE_NAME)",
-      databaseName: "$ENV(DATABASE_NAME)"
+      name: "$ENV(ENGINE_NAME,)",
+      databaseName: "$ENV(DATABASE_NAME,)"
     },
     auth: {
       enabled: true,
-      defaultUser: "$ENV(DEFAULT_USER)",
-      defaultPasswd: "$ENV(DEFAULT_PASSWORD)",
-      microsoftapikey: "$ENV(MICROSOFT_API_KEY)",
-      googleapikey: "$ENV(GOOGLE_API_KEY)"
+      defaultUser: "$ENV(DEFAULT_USER,)",
+      defaultPasswd: "$ENV(DEFAULT_PASSWORD,)",
+      microsoftapikey: "$ENV(MICROSOFT_API_KEY,)",
+      googleapikey: "$ENV(GOOGLE_API_KEY,)"
     },
     routes: []
   };
@@ -136,7 +150,7 @@ const __load_default_settings__ = /* @__PURE__ */ __name(() => {
     }
     setDevMode(CONFIG.get("devmode", ""));
     if (typeof CONFIG.get("backend") !== "undefined") {
-      global.set("backendAvailable", true);
+      set("backendAvailable", true);
     }
     if (typeof CONFIG.get("basePath") !== "undefined") {
       logger.debug(`Changing the current directory: ${process.cwd()}`);

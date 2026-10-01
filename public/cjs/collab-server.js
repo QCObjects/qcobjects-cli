@@ -11,17 +11,8 @@ exports.CollabServer = void 0;
  * Author: Jean Machuca <correojean@gmail.com>
  *
  * Cross Browser Javascript Framework for MVC Patterns
- * QuickCorp/QCObjects is licensed under the
- * GNU Lesser General Public License v3.0
- * [LICENSE] (https://github.com/QuickCorp/QCObjects/blob/master/LICENSE.txt)
- *
- * Permissions of this copyleft license are conditioned on making available
- * complete source code of licensed works and modifications under the same
- * license or the GNU GPLv3. Copyright and license notices must be preserved.
- * Contributors provide an express grant of patent rights. However, a larger
- * work using the licensed work through interfaces provided by the licensed
- * work may be distributed under different terms and without source code for
- * the larger work.
+ * QCObjects is licensed under the MIT License
+ * [LICENSE] (https://github.com/QCObjects/qcobjects-cli/blob/main/LICENSE.txt)
  *
  * Copyright (C) 2015 Jean Machuca,<correojean@gmail.com>
  *
@@ -35,6 +26,7 @@ exports.CollabServer = void 0;
 /*eslint no-mixed-operators: "off"*/
 /*eslint no-undef: "off"*/
 const qcobjects_1 = require("qcobjects");
+const global = globalThis;
 const os_1 = __importDefault(require("os"));
 const fs_1 = __importDefault(require("fs"));
 const node_net_1 = __importDefault(require("node:net"));
@@ -276,11 +268,11 @@ class CollabServer extends qcobjects_1.InheritClass {
     }
     start() {
         var collabServer = this;
-        qcobjects_1.global.require = require.bind(qcobjects_1.global);
-        qcobjects_1.global.module = module;
-        qcobjects_1.global.__dirname = "./";
-        qcobjects_1.global.__filename = "qcobjects-collab";
-        const globalContext = node_vm_1.default.createContext(qcobjects_1.global);
+        global.require = require.bind(global);
+        global.module = module;
+        global.__dirname = "./";
+        global.__filename = "qcobjects-collab";
+        const globalContext = node_vm_1.default.createContext(global);
         globalContext.connections = 0;
         function unlink_socket() {
             try {
@@ -322,7 +314,7 @@ class CollabServer extends qcobjects_1.InheritClass {
             unixsocket.on("end", () => {
                 qcobjects_1.logger.debug("A Unix socket connection was ended");
             });
-            qcobjects_1.global.connections += 1;
+            global.connections += 1;
             const unixReplServer = node_repl_1.default.start({
                 prompt: "QCObjects Collab> ",
                 input: unixsocket,
@@ -333,14 +325,14 @@ class CollabServer extends qcobjects_1.InheritClass {
             unixReplServer.on("exit", function () {
                 unixsocket.end();
             });
-            unixReplServer.context.global = qcobjects_1.global;
+            unixReplServer.context.global = global;
             _defineReplCommands(unixReplServer, collabServer.commands);
         }).listen(qcobjects_1.CONFIG.get("collab-unix-socket", unixsocket_default));
         const http_server = node_net_1.default.createServer(function (httpsocket) {
             httpsocket.on("end", () => {
                 qcobjects_1.logger.debug("A http connection was ended");
             });
-            qcobjects_1.global.connections += 1;
+            global.connections += 1;
             const httpReplServer = node_repl_1.default.start({
                 prompt: "QCObjects Collab> ",
                 input: httpsocket,
@@ -351,7 +343,7 @@ class CollabServer extends qcobjects_1.InheritClass {
             httpReplServer.on("exit", function () {
                 httpsocket.end();
             });
-            httpReplServer.context.global = qcobjects_1.global;
+            httpReplServer.context.global = global;
             _defineReplCommands(httpReplServer, collabServer.commands);
         }).listen(qcobjects_1.CONFIG.get("collab-port", collab_port_default), qcobjects_1.CONFIG.get("collab-domain", collab_domain_default));
         http_server.on("error", function (e) {

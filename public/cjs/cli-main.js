@@ -5,17 +5,8 @@
  * Author: Jean Machuca <correojean@gmail.com>
  *
  * Cross Browser Javascript Framework for MVC Patterns
- * QuickCorp/QCObjects is licensed under the
- * GNU Lesser General Public License v3.0
- * [LICENSE] (https://github.com/QuickCorp/QCObjects/blob/master/LICENSE.txt)
- *
- * Permissions of this copyleft license are conditioned on making available
- * complete source code of licensed works and modifications under the same
- * license or the GNU GPLv3. Copyright and license notices must be preserved.
- * Contributors provide an express grant of patent rights. However, a larger
- * work using the licensed work through interfaces provided by the licensed
- * work may be distributed under different terms and without source code for
- * the larger work.
+ * QCObjects is licensed under the MIT License
+ * [LICENSE] (https://github.com/QCObjects/qcobjects-cli/blob/main/LICENSE.txt)
  *
  * Copyright (C) 2015 Jean Machuca,<correojean@gmail.com>
  *
@@ -130,7 +121,7 @@ class SwitchCommander extends qcobjects_1.InheritClass {
                     process.exit(1);
                     return;
                 }
-                (0, node_child_process_1.exec)(`npm i --save-dev ${appTemplateName}`, () => {
+                (0, node_child_process_1.exec)(`npm i --save-dev --legacy-peer-deps ${appTemplateName}`, () => {
                     (async () => {
                         const _package_json_template_file = require(_package_json_template_fname);
                         _package_json_template_file.name = appName;
@@ -141,56 +132,64 @@ class SwitchCommander extends qcobjects_1.InheritClass {
                         console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
                         switchCommander.copyTemplate(node_path_1.default.resolve((0, qcobjects_1.findPackageNodePath)(appTemplateName), appTemplateName), node_path_1.default.resolve(qcobjects_1.CONFIG.get("projectPath"), "./"))
                             .then(() => {
-                            (0, node_child_process_1.exec)("npm uninstall " + appTemplateName + " --save && npm cache verify", err => {
+                            (0, node_child_process_1.exec)("npm uninstall " + appTemplateName + " --save", err => {
                                 if (err) {
                                     throw Error(err.message);
                                     // eslint-disable-next-line no-unreachable
                                     process.exit(1);
                                     return;
                                 }
+                                (0, node_child_process_1.exec)("npm cache verify", () => {
+                                    // non-fatal — cache verify failures are ignored
+                                });
                                 /*
                                 switchCommander.generateServiceWorker(appName)
                                 .then(()=>{
                                   execSync("npm install --save-dev qcobjects-cli ");
                                 });
                                 */
-                                (0, node_child_process_1.execSync)("npm install --save-dev qcobjects-cli ");
+                                (0, node_child_process_1.execSync)("npm install --save-dev --legacy-peer-deps qcobjects-cli ");
                             });
-                            (0, node_child_process_1.exec)("npm cache verify && npm i ", (err) => {
-                                if (err) {
-                                    throw Error(err.message);
-                                    // eslint-disable-next-line no-unreachable
-                                    process.exit(1);
-                                    return;
-                                }
-                                qcobjects_1.logger.info("Good! Your application is done. You can play with QCObjects now!");
-                                qcobjects_1.logger.info("I will create the SSL certificates now. It may take some time...");
-                                (0, node_child_process_1.exec)("qcobjects-createcert", () => {
-                                    qcobjects_1.logger.info("Test certificates generated");
-                                    const githubService = (0, qcobjects_1.New)(qcobjects_1.Service);
-                                    githubService.url = "https://raw.githubusercontent.com/QuickCorp/QCObjects/main/.gitignore";
-                                    githubService.headers = {
-                                        Accept: "application/vnd.github+json",
-                                        "X-GitHub-Api-Version": "2022-11-28",
-                                        "User-Agent": "qcobjects-cli"
-                                    };
-                                    githubService.done = () => { };
-                                    (0, qcobjects_1.serviceLoader)(githubService)
-                                        .then(({ service }) => {
-                                        node_fs_1.default.writeFileSync(node_path_1.default.resolve(qcobjects_1.CONFIG.get("projectPath"), "./.gitignore"), service.template);
-                                        try {
-                                            (0, node_child_process_1.execSync)("git init");
-                                            qcobjects_1.logger.debug("Git initialized.");
-                                        }
-                                        catch (e) {
-                                            qcobjects_1.logger.debug("Could not initialize git.");
-                                        }
+                            (0, node_child_process_1.exec)("npm cache verify", () => {
+                                (0, node_child_process_1.exec)("npm i --legacy-peer-deps ", (err) => {
+                                    if (err) {
+                                        throw Error(err.message);
+                                        // eslint-disable-next-line no-unreachable
+                                        process.exit(1);
+                                        return;
+                                    }
+                                    qcobjects_1.logger.info("Good! Your application is done. You can play with QCObjects now!");
+                                    qcobjects_1.logger.info("I will create the SSL certificates now. It may take some time...");
+                                    (0, node_child_process_1.exec)("qcobjects-createcert", () => {
+                                        qcobjects_1.logger.info("Test certificates generated");
+                                        const githubService = (0, qcobjects_1.New)(qcobjects_1.Service);
+                                        githubService.url = "https://raw.githubusercontent.com/QCObjects/QCObjects/main/.gitignore";
+                                        githubService.headers = {
+                                            Accept: "application/vnd.github+json",
+                                            "X-GitHub-Api-Version": "2022-11-28",
+                                            "User-Agent": "qcobjects-cli"
+                                        };
+                                        githubService.done = () => { };
+                                        githubService.fail = () => {
+                                            qcobjects_1.logger.debug("Could not fetch .gitignore from GitHub, skipping.");
+                                        };
+                                        (0, qcobjects_1.serviceLoader)(githubService)
+                                            .then(({ service }) => {
+                                            node_fs_1.default.writeFileSync(node_path_1.default.resolve(qcobjects_1.CONFIG.get("projectPath"), "./.gitignore"), service.template);
+                                            try {
+                                                (0, node_child_process_1.execSync)("git init");
+                                                qcobjects_1.logger.debug("Git initialized.");
+                                            }
+                                            catch (e) {
+                                                qcobjects_1.logger.debug("Could not initialize git.");
+                                            }
+                                        });
+                                    }).stdout?.on("data", function (data) {
+                                        console.log(data);
                                     });
                                 }).stdout?.on("data", function (data) {
                                     console.log(data);
                                 });
-                            }).stdout?.on("data", function (data) {
-                                console.log(data);
                             });
                         })
                             .catch((e) => {
