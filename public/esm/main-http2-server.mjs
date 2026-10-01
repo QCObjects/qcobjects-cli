@@ -1,6 +1,6 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, global, ClassFactory } from "qcobjects";
+import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, get, ClassFactory } from "qcobjects";
 import mime from "mime";
 import path from "node:path";
 import http2 from "node:http2";
@@ -219,7 +219,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
       session.altsvc('http=":' + CONFIG.get("serverPortHTTP") + '"', "http://" + CONFIG.get("domain"));
       session.origin("https://" + CONFIG.get("domain"), "http://" + CONFIG.get("domain"));
     });
-    if (global.get("backendAvailable")) {
+    if (get("backendAvailable")) {
       logger.info("Loading backend interceptors...");
       const interceptors = CONFIG.get("backend", {}).interceptors;
       if (typeof interceptors !== "undefined") {
@@ -292,7 +292,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
         http2ServerInstance.request.pathname = "/";
       }
       logger.debug(PipeLog.pipe(this.request));
-      if (global.get("backendAvailable")) {
+      if (get("backendAvailable")) {
         logger.info("Backend Microservices Available...");
         logger.info("Loading backend routes...");
         const routes = CONFIG.get("backend", {}).routes;
