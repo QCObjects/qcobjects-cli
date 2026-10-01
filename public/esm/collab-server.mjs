@@ -1,6 +1,7 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-import { CONFIG, Package, InheritClass, logger, global } from "qcobjects";
+import { CONFIG, Package, InheritClass, logger } from "qcobjects";
+const global = globalThis;
 import os from "os";
 import fs from "fs";
 import net from "node:net";
