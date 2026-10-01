@@ -2,7 +2,7 @@ var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 import os from "node:os";
 import path from "node:path";
-import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, global, ClassFactory, Export } from "qcobjects";
+import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, get, ClassFactory, Export } from "qcobjects";
 import fs from "fs";
 import mime from "mime";
 import http from "http";
@@ -400,7 +400,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
       logger.debug("Legacy Server Instantiated.");
     });
     this.server.on("error", (err) => console.error(err));
-    if (global.get("backendAvailable")) {
+    if (get("backendAvailable")) {
       logger.info("Loading backend interceptors...");
       const interceptors = CONFIG.get("backend", {}).interceptors;
       if (typeof interceptors !== "undefined") {
@@ -457,7 +457,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
       }
       this.request.pathname = this.request.pathname.substr(0, this.request.pathname.lastIndexOf("/"));
       logger.debug(PipeLog.pipe(this.request));
-      if (global.get("backendAvailable")) {
+      if (get("backendAvailable")) {
         logger.info("Backend Legacy Microservices Available...");
         logger.info("Loading backend routes...");
         const routes = CONFIG.get("backend", {}).routes;
