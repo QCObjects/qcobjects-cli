@@ -92,6 +92,20 @@ declare module "cli-commands-jira" {
         getIssueList(): Promise<void>;
     }
 }
+declare module "cli-commands-lint" {
+    import { InheritClass } from "qcobjects";
+    export class CommandHandler extends InheritClass {
+        choiceOption: {
+            lint: (targets: string[], options: {
+                fix?: boolean;
+                config?: string;
+            }) => Promise<void>;
+        };
+        constructor({ switchCommander }: {
+            switchCommander: any;
+        });
+    }
+}
 declare module "cli-commands-publish-static" {
     import { InheritClass } from "qcobjects";
     export class CommandHandler extends InheritClass {
@@ -118,6 +132,7 @@ declare module "cli-commands" {
     export * as publishStatic from "cli-commands-publish-static";
     export * as buildTypescript from "cli-commands-build-typescript";
     export * as buildEsbuild from "cli-commands-build-esbuild";
+    export * as lintCommand from "cli-commands-lint";
 }
 declare module "defaultsettings" {
     import "qcobjects";
@@ -205,23 +220,14 @@ declare module "cli-commands-version" {
 }
 declare module "collab-server" {
     /**
-     * QCObjects CLI 2.5
+     * QCObjects Framework CLI
      * ________________
      *
      * Author: Jean Machuca <correojean@gmail.com>
      *
      * Cross Browser Javascript Framework for MVC Patterns
-     * QuickCorp/QCObjects is licensed under the
-     * GNU Lesser General Public License v3.0
-     * [LICENSE] (https://github.com/QuickCorp/QCObjects/blob/master/LICENSE.txt)
-     *
-     * Permissions of this copyleft license are conditioned on making available
-     * complete source code of licensed works and modifications under the same
-     * license or the GNU GPLv3. Copyright and license notices must be preserved.
-     * Contributors provide an express grant of patent rights. However, a larger
-     * work using the licensed work through interfaces provided by the licensed
-     * work may be distributed under different terms and without source code for
-     * the larger work.
+     * QCObjects is licensed under the MIT License
+     * [LICENSE] (https://github.com/QCObjects/qcobjects-cli/blob/main/LICENSE.txt)
      *
      * Copyright (C) 2015 Jean Machuca,<correojean@gmail.com>
      *
@@ -288,13 +294,15 @@ declare module "main-file" {
         templateURI: string;
         template: any;
         body: any;
-        constructor({ name, template, templateURI, headers, body, filename, done }: {
+        constructor({ name, template, templateURI, headers, body, filename, scriptname, pathname, done }: {
             name: string;
             template: string;
             templateURI: string;
             headers: any;
             body: string;
             filename: string;
+            scriptname: any;
+            pathname: any;
             done: (headers: any, body: any, templateURI?: string, isTemplate?: boolean) => any;
         });
         file_extension(): any;
@@ -375,23 +383,14 @@ declare module "qcobjects-http-server" {
 }
 declare module "qcobjects-http2-server" {
     /**
-     * QCObjects CLI 2.5
+     * QCObjects Framework CLI
      * ________________
      *
      * Author: Jean Machuca <correojean@gmail.com>
      *
      * Cross Browser Javascript Framework for MVC Patterns
-     * QuickCorp/QCObjects is licensed under the
-     * GNU Lesser General Public License v3.0
-     * [LICENSE] (https://github.com/QuickCorp/QCObjects/blob/master/LICENSE.txt)
-     *
-     * Permissions of this copyleft license are conditioned on making available
-     * complete source code of licensed works and modifications under the same
-     * license or the GNU GPLv3. Copyright and license notices must be preserved.
-     * Contributors provide an express grant of patent rights. However, a larger
-     * work using the licensed work through interfaces provided by the licensed
-     * work may be distributed under different terms and without source code for
-     * the larger work.
+     * QCObjects is licensed under the MIT License
+     * [LICENSE] (https://github.com/QCObjects/qcobjects-cli/blob/main/LICENSE.txt)
      *
      * Copyright (C) 2015 Jean Machuca,<correojean@gmail.com>
      *

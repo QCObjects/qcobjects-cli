@@ -1,6 +1,6 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, global, ClassFactory, Export } from "qcobjects";
+import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, get, ClassFactory, Export } from "qcobjects";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs";
@@ -56,7 +56,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
     });
     server = oHTTPServer.server;
     server?.on("error", (err) => console.error(err));
-    if (global.get("backendAvailable")) {
+    if (get("backendAvailable")) {
       logger.info("Loading backend interceptors...");
       const interceptors = CONFIG.get("backend", {}).interceptors;
       if (typeof interceptors !== "undefined") {
@@ -114,7 +114,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
       }
       this.request.pathname = this.request.pathname.substr(0, this.request.pathname.lastIndexOf("/"));
       logger.debug(PipeLog.pipe(this.request));
-      if (global.get("backendAvailable")) {
+      if (get("backendAvailable")) {
         logger.info("Backend GAE Microservices Available");
         const routes = CONFIG.get("backend").routes;
         const selectedRoute = routes.filter((route) => {
