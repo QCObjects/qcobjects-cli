@@ -57,7 +57,7 @@ class SwitchCommander extends InheritClass {
           process.exit(1);
           return;
         }
-        exec(`npm i --save-dev ${appTemplateName}`, () => {
+        exec(`npm i --save-dev --legacy-peer-deps ${appTemplateName}`, () => {
           (async () => {
             const _package_json_template_file = JSON.parse(fs.readFileSync(_package_json_template_fname, "utf8"));
             _package_json_template_file.name = appName;
@@ -67,47 +67,54 @@ class SwitchCommander extends InheritClass {
             logger.info("Good! App Templates was installed!");
             console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
             switchCommander.copyTemplate(path.resolve(findPackageNodePath(appTemplateName), appTemplateName), path.resolve(CONFIG.get("projectPath"), "./")).then(() => {
-              exec("npm uninstall " + appTemplateName + " --save && npm cache verify", (err2) => {
+              exec("npm uninstall " + appTemplateName + " --save", (err2) => {
                 if (err2) {
                   throw Error(err2.message);
                   process.exit(1);
                   return;
                 }
-                execSync("npm install --save-dev qcobjects-cli ");
+                exec("npm cache verify", () => {
+                });
+                execSync("npm install --save-dev --legacy-peer-deps qcobjects-cli ");
               });
-              exec("npm cache verify && npm i ", (err2) => {
-                if (err2) {
-                  throw Error(err2.message);
-                  process.exit(1);
-                  return;
-                }
-                logger.info("Good! Your application is done. You can play with QCObjects now!");
-                logger.info("I will create the SSL certificates now. It may take some time...");
-                exec("qcobjects-createcert", () => {
-                  logger.info("Test certificates generated");
-                  const githubService = New(Service);
-                  githubService.url = "https://raw.githubusercontent.com/QuickCorp/QCObjects/main/.gitignore";
-                  githubService.headers = {
-                    Accept: "application/vnd.github+json",
-                    "X-GitHub-Api-Version": "2022-11-28",
-                    "User-Agent": "qcobjects-cli"
-                  };
-                  githubService.done = () => {
-                  };
-                  serviceLoader(githubService).then(({ service }) => {
-                    fs.writeFileSync(path.resolve(CONFIG.get("projectPath"), "./.gitignore"), service.template);
-                    try {
-                      execSync("git init");
-                      logger.debug("Git initialized.");
-                    } catch (e) {
-                      logger.debug("Could not initialize git.");
-                    }
+              exec("npm cache verify", () => {
+                exec("npm i --legacy-peer-deps ", (err2) => {
+                  if (err2) {
+                    throw Error(err2.message);
+                    process.exit(1);
+                    return;
+                  }
+                  logger.info("Good! Your application is done. You can play with QCObjects now!");
+                  logger.info("I will create the SSL certificates now. It may take some time...");
+                  exec("qcobjects-createcert", () => {
+                    logger.info("Test certificates generated");
+                    const githubService = New(Service);
+                    githubService.url = "https://raw.githubusercontent.com/QCObjects/QCObjects/main/.gitignore";
+                    githubService.headers = {
+                      Accept: "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "qcobjects-cli"
+                    };
+                    githubService.done = () => {
+                    };
+                    githubService.fail = () => {
+                      logger.debug("Could not fetch .gitignore from GitHub, skipping.");
+                    };
+                    serviceLoader(githubService).then(({ service }) => {
+                      fs.writeFileSync(path.resolve(CONFIG.get("projectPath"), "./.gitignore"), service.template);
+                      try {
+                        execSync("git init");
+                        logger.debug("Git initialized.");
+                      } catch (e) {
+                        logger.debug("Could not initialize git.");
+                      }
+                    });
+                  }).stdout?.on("data", function(data) {
+                    console.log(data);
                   });
                 }).stdout?.on("data", function(data) {
                   console.log(data);
                 });
-              }).stdout?.on("data", function(data) {
-                console.log(data);
               });
             }).catch((e) => {
               console.log(e);

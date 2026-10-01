@@ -3,7 +3,11 @@ var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
 };
 import path from "path";
 import vm from "vm";
@@ -41,11 +45,11 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
           __dirname: "./",
           __filename: "qcobjects-shell-file.js"
         };
-        global.context = vm.createContext(sandbox);
+        globalThis.context = vm.createContext(sandbox);
         const runScript = /* @__PURE__ */ __name((code, logOutput = false) => {
           const options = { filename: sandbox.__filename };
           const backgroundRunScript = /* @__PURE__ */ __name((code2) => {
-            var output2 = vm.runInContext(code2, global.context, options);
+            var output2 = vm.runInContext(code2, globalThis.context, options);
             return output2;
           }, "backgroundRunScript");
           var output = backgroundRunScript(code);
