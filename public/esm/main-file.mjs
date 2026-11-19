@@ -14,7 +14,6 @@ class FileDispatcher extends InheritClass {
   headers;
   templateURI;
   template;
-  body;
   constructor({
     name = CONFIG.get("documentRootFileIndex"),
     template = "",

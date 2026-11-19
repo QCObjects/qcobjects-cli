@@ -59,14 +59,16 @@ class SwitchCommander extends InheritClass {
         }
         exec(`npm i --save-dev --legacy-peer-deps ${appTemplateName}`, () => {
           (async () => {
-            const _package_json_template_file = JSON.parse(fs.readFileSync(_package_json_template_fname, "utf8"));
+            const _package_json_template_file = await import(_package_json_template_fname);
             _package_json_template_file.name = appName;
             _package_json_template_file.version = "1.0.0";
             _package_json_template_file.repository = {};
             fs.writeFileSync(_package_json_file, JSON.stringify(_package_json_template_file, null, 4));
             logger.info("Good! App Templates was installed!");
             console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
-            switchCommander.copyTemplate(path.resolve(findPackageNodePath(appTemplateName), appTemplateName), path.resolve(CONFIG.get("projectPath"), "./")).then(() => {
+            const _template_path = findPackageNodePath(appTemplateName);
+            if (!_template_path) throw new Error("Template package must be installed before copyTemplate can run");
+            switchCommander.copyTemplate(path.resolve(_template_path, appTemplateName), path.resolve(CONFIG.get("projectPath"), "./")).then(() => {
               exec("npm uninstall " + appTemplateName + " --save", (err2) => {
                 if (err2) {
                   throw Error(err2.message);
@@ -100,7 +102,7 @@ class SwitchCommander extends InheritClass {
                     githubService.fail = () => {
                       logger.debug("Could not fetch .gitignore from GitHub, skipping.");
                     };
-                    serviceLoader(githubService).then(({ service }) => {
+                    serviceLoader(githubService)?.then(({ service }) => {
                       fs.writeFileSync(path.resolve(CONFIG.get("projectPath"), "./.gitignore"), service.template);
                       try {
                         execSync("git init");
@@ -217,9 +219,10 @@ class SwitchCommander extends InheritClass {
         super({ name, data });
         this.data = data;
       }
-      done({ request, component }) {
-        super.done({ request, component });
+      async done({ request, component }) {
+        await super.done({ request, component });
         writeContent(component);
+        return { request, component };
       }
     }
     return new Promise(() => {

@@ -31,11 +31,10 @@ const absolutePath = path.resolve(__dirname, "./");
 
 Package("com.qcobjects.backend.microservice.static", [
   class Microservice extends BackendMicroservice {
-    stream: any;
+    declare stream: any;
     fileName: any;
-    route: any;
-    request: any;
-    body!: void;
+    declare route: any;
+    declare request: any;
 
     finishWithBody() { }
     done() {
@@ -110,7 +109,7 @@ Package("com.qcobjects.backend.microservice.static", [
 
           stream.write(fs.readFileSync(fileName).toString());
           stream.on("close", () => {
-            logger.info("closing static file", fileName);
+            logger.info(`closing static file ${fileName}`);
           });
 
         } catch (e: any) {
@@ -122,7 +121,7 @@ Package("com.qcobjects.backend.microservice.static", [
             stream.writeHead(404, headers);
             stream.write("<h1>404 - FILE NOT FOUND</h1>");
             stream.on("close", () => {
-              logger.info("closing static file with error: ", fileName);
+              logger.info(`closing static file with error: ${fileName}`);
             });
           }
           logger.warn(e);
@@ -182,7 +181,7 @@ Package("com.qcobjects.backend.microservice.static", [
     head(formData: any) {
       const microservice = this;
       microservice.static("head", formData).then(response => {
-        microservice.body = response;
+        microservice.body = response as any;
         microservice.done();
       })
         .catch((e: any) => { logger.warn(`An error ocurred: ${e}`); });
@@ -191,7 +190,7 @@ Package("com.qcobjects.backend.microservice.static", [
     get(formData: any) {
       const microservice = this;
       microservice.static("get", formData).then(response => {
-        microservice.body = response;
+        microservice.body = response as any;
         microservice.done();
       }).catch(error => {
         console.error(error);
@@ -201,7 +200,7 @@ Package("com.qcobjects.backend.microservice.static", [
     post(formData: any) {
       const microservice = this;
       microservice.static("post", formData).then(response => {
-        microservice.body = response;
+        microservice.body = response as any;
         microservice.done();
       })
         .catch((e: any) => { logger.warn(`An error ocurred: ${e}`); });
@@ -211,7 +210,7 @@ Package("com.qcobjects.backend.microservice.static", [
     put(formData: any) {
       const microservice = this;
       microservice.static("put", formData).then(response => {
-        microservice.body = response;
+        microservice.body = response as any;
         microservice.done();
       })
         .catch((e: any) => { logger.warn(`An error ocurred: ${e}`); });
@@ -221,7 +220,7 @@ Package("com.qcobjects.backend.microservice.static", [
     delete(formData: any) {
       const microservice = this;
       microservice.static("delete", formData).then(response => {
-        microservice.body = response;
+        microservice.body = response as any;
         microservice.done();
       })
         .catch((e: any) => { logger.warn(`An error ocurred: ${e}`); });
@@ -231,7 +230,7 @@ Package("com.qcobjects.backend.microservice.static", [
     connect(formData: any) {
       const microservice = this;
       microservice.static("connect", formData).then(response => {
-        microservice.body = response;
+        microservice.body = response as any;
         microservice.done();
       })
         .catch((e: any) => { logger.warn(`An error ocurred: ${e}`); });
@@ -241,7 +240,7 @@ Package("com.qcobjects.backend.microservice.static", [
     options(formData: any) {
       const microservice = this;
       microservice.static("options", formData).then(response => {
-        microservice.body = response;
+        microservice.body = response as any;
         microservice.done();
       })
         .catch((e: any) => { logger.warn(`An error ocurred: ${e}`); });
@@ -251,7 +250,7 @@ Package("com.qcobjects.backend.microservice.static", [
     trace(formData: any) {
       const microservice = this;
       microservice.static("trace", formData).then(response => {
-        microservice.body = response;
+        microservice.body = response as any;
         microservice.done();
       })
         .catch((e: any) => { logger.warn(`An error ocurred: ${e}`); });
@@ -261,7 +260,7 @@ Package("com.qcobjects.backend.microservice.static", [
     patch(formData: any) {
       const microservice = this;
       microservice.static("patch", formData).then(response => {
-        microservice.body = response;
+        microservice.body = response as any;
         microservice.done();
       })
         .catch((e: any) => { logger.warn(`An error ocurred: ${e}`); });

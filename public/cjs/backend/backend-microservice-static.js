@@ -32,11 +32,7 @@ const qcobjects_1 = require("qcobjects");
 const absolutePath = node_path_1.default.resolve(__dirname, "./");
 (0, qcobjects_1.Package)("com.qcobjects.backend.microservice.static", [
     class Microservice extends qcobjects_1.BackendMicroservice {
-        stream;
         fileName;
-        route;
-        request;
-        body;
         finishWithBody() { }
         done() {
             // read and send file content in the stream
@@ -101,7 +97,7 @@ const absolutePath = node_path_1.default.resolve(__dirname, "./");
                     stream.writeHead(200, headers);
                     stream.write(node_fs_1.default.readFileSync(fileName).toString());
                     stream.on("close", () => {
-                        qcobjects_1.logger.info("closing static file", fileName);
+                        qcobjects_1.logger.info(`closing static file ${fileName}`);
                     });
                 }
                 catch (e) {
@@ -113,7 +109,7 @@ const absolutePath = node_path_1.default.resolve(__dirname, "./");
                         stream.writeHead(404, headers);
                         stream.write("<h1>404 - FILE NOT FOUND</h1>");
                         stream.on("close", () => {
-                            qcobjects_1.logger.info("closing static file with error: ", fileName);
+                            qcobjects_1.logger.info(`closing static file with error: ${fileName}`);
                         });
                     }
                     qcobjects_1.logger.warn(e);

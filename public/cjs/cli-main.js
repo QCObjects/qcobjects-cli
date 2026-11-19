@@ -130,7 +130,10 @@ class SwitchCommander extends qcobjects_1.InheritClass {
                         node_fs_1.default.writeFileSync(_package_json_file, JSON.stringify(_package_json_template_file, null, 4));
                         qcobjects_1.logger.info("Good! App Templates was installed!");
                         console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
-                        switchCommander.copyTemplate(node_path_1.default.resolve((0, qcobjects_1.findPackageNodePath)(appTemplateName), appTemplateName), node_path_1.default.resolve(qcobjects_1.CONFIG.get("projectPath"), "./"))
+                        const _template_path = (0, qcobjects_1.findPackageNodePath)(appTemplateName);
+                        if (!_template_path)
+                            throw new Error("Template package must be installed before copyTemplate can run");
+                        switchCommander.copyTemplate(node_path_1.default.resolve(_template_path, appTemplateName), node_path_1.default.resolve(qcobjects_1.CONFIG.get("projectPath"), "./"))
                             .then(() => {
                             (0, node_child_process_1.exec)("npm uninstall " + appTemplateName + " --save", err => {
                                 if (err) {
@@ -173,8 +176,7 @@ class SwitchCommander extends qcobjects_1.InheritClass {
                                         githubService.fail = () => {
                                             qcobjects_1.logger.debug("Could not fetch .gitignore from GitHub, skipping.");
                                         };
-                                        (0, qcobjects_1.serviceLoader)(githubService)
-                                            .then(({ service }) => {
+                                        (0, qcobjects_1.serviceLoader)(githubService)?.then(({ service }) => {
                                             node_fs_1.default.writeFileSync(node_path_1.default.resolve(qcobjects_1.CONFIG.get("projectPath"), "./.gitignore"), service.template);
                                             try {
                                                 (0, node_child_process_1.execSync)("git init");
@@ -297,9 +299,10 @@ class SwitchCommander extends qcobjects_1.InheritClass {
                 super({ name, data });
                 this.data = data;
             }
-            done({ request, component }) {
-                super.done({ request, component });
+            async done({ request, component }) {
+                await super.done({ request, component });
                 writeContent(component);
+                return { request, component };
             }
         }
         return new Promise(() => {

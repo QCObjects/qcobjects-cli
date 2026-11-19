@@ -33,8 +33,8 @@ import { PipeLog } from "./common-pipelog";
 
 const absolutePath = path.resolve(__dirname, "./");
 
-const ImportMicroservice = function (microservicePackage: string) {
-  var _ret_;
+const ImportMicroservice: (microservicePackage: string) => any = function (microservicePackage: string): any {
+  let _ret_: any;
   var standardPath = findPackageNodePath(microservicePackage) || findPackageNodePath(microservicePackage + ".js");
   if (standardPath !== null) {
     _ret_ = Import(microservicePackage);
@@ -51,7 +51,6 @@ const ImportMicroservice = function (microservicePackage: string) {
 
 
 class BackendMicroservice extends InheritClass {
-  body: any;
   stream: any;
   req: any;
   get: any;
@@ -219,7 +218,6 @@ class HTTPServerResponse extends InheritClass {
   fileDispatcher: any;
   request: any;
   headers!: { [x: string]: any; };
-  body: any;
   constructor({
     headers = {
       "status": 200,
@@ -506,7 +504,7 @@ export class HTTPServer extends InheritClass {
             const standardRoutePath = route.path.replace(/{(.*?)}/g, "(?<$1>.*)"); //allowing {param}
             console.log(standardRoutePath);
             const selectedRouteParams = {
-              ...[...request.path.matchAll((new RegExp(standardRoutePath, "g")))][0]["groups"]
+              ...[...request.path.matchAll((new RegExp(standardRoutePath, "g")))][0]!["groups"]
             };
             ImportMicroservice(route.microservice).then(() => {
               logger.debug(`Trying to execute ${route.microservice + ".Microservice"}...`);

@@ -224,7 +224,6 @@ class BackendMicroservice extends qcobjects_1.InheritClass {
     get;
     route;
     headers;
-    body;
     stream;
     constructor(o) {
         super(o);
@@ -357,7 +356,6 @@ class BackendMicroservice extends qcobjects_1.InheritClass {
 }
 (0, qcobjects_1.Export)(BackendMicroservice);
 class HTTPServerResponse extends qcobjects_1.InheritClass {
-    body;
     stream;
     headers;
     fileDispatcher;
