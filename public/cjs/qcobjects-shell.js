@@ -33,7 +33,7 @@ const path_1 = __importDefault(require("path"));
 const absolutePath = path_1.default.resolve(__dirname, "./");
 const vm_1 = __importDefault(require("vm"));
 const qcobjects_1 = require("qcobjects");
-require("./defaultsettings");
+const defaultsettings_1 = require("./defaultsettings");
 const readline_1 = __importDefault(require("readline"));
 class Main extends qcobjects_1.InheritClass {
     constructor() {
@@ -66,7 +66,7 @@ class Main extends qcobjects_1.InheritClass {
         readline_1.default.emitKeypressEvents(process.stdin);
         if (process.stdin.isTTY)
             process.stdin.setRawMode(true);
-        const qcobjects_version = qcobjects_1.global.__get_version_string__();
+        const qcobjects_version = (0, defaultsettings_1.__get_version_string__)();
         const rl = readline_1.default.createInterface({
             input: process.stdin,
             output: process.stdout,

@@ -43,7 +43,7 @@ var global = (() => {
   var import_common_pipelog = require("./common-pipelog");
   const absolutePath = import_node_path.default.resolve(__dirname, "./");
   const ImportMicroservice = /* @__PURE__ */ __name(function(microservicePackage) {
-    var _ret_;
+    let _ret_;
     var standardPath = (0, import_qcobjects.findPackageNodePath)(microservicePackage) || (0, import_qcobjects.findPackageNodePath)(microservicePackage + ".js");
     if (standardPath !== null) {
       _ret_ = (0, import_qcobjects.Import)(microservicePackage);
@@ -61,7 +61,6 @@ var global = (() => {
     static {
       __name(this, "BackendMicroservice");
     }
-    body;
     stream;
     req;
     get;
@@ -233,7 +232,6 @@ var global = (() => {
     fileDispatcher;
     request;
     headers;
-    body;
     constructor({
       headers = {
         "status": 200,
@@ -432,7 +430,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
         import_qcobjects.logger.debug("Legacy Server Instantiated.");
       });
       this.server.on("error", (err) => console.error(err));
-      if (import_qcobjects.global.get("backendAvailable")) {
+      if ((0, import_qcobjects.get)("backendAvailable")) {
         import_qcobjects.logger.info("Loading backend interceptors...");
         const interceptors = import_qcobjects.CONFIG.get("backend", {}).interceptors;
         if (typeof interceptors !== "undefined") {
@@ -489,7 +487,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
         }
         this.request.pathname = this.request.pathname.substr(0, this.request.pathname.lastIndexOf("/"));
         import_qcobjects.logger.debug(import_common_pipelog.PipeLog.pipe(this.request));
-        if (import_qcobjects.global.get("backendAvailable")) {
+        if ((0, import_qcobjects.get)("backendAvailable")) {
           import_qcobjects.logger.info("Backend Legacy Microservices Available...");
           import_qcobjects.logger.info("Loading backend routes...");
           const routes = import_qcobjects.CONFIG.get("backend", {}).routes;

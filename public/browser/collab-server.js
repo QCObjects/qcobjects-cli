@@ -40,6 +40,7 @@ var global = (() => {
   var import_node_vm = __toESM(require("node:vm"));
   var import_path = __toESM(require("path"));
   var import_child_process = require("child_process");
+  const global = globalThis;
   const welcometo = "Welcome to \n";
   const instructions = "Type:\n .exit to quit\n .help for see a quick guide\n And any other command to execute like pure javascript \n All the QCObjects stuff is already loaded for you";
   const logo = ` .d88888b.  .d8888b.  .d88888b. 888       d8b                888            \r
@@ -314,11 +315,11 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
     }
     start() {
       var collabServer = this;
-      import_qcobjects.global.require = require.bind(import_qcobjects.global);
-      import_qcobjects.global.module = module;
-      import_qcobjects.global.__dirname = "./";
-      import_qcobjects.global.__filename = "qcobjects-collab";
-      const globalContext = import_node_vm.default.createContext(import_qcobjects.global);
+      global.require = require.bind(global);
+      global.module = module;
+      global.__dirname = "./";
+      global.__filename = "qcobjects-collab";
+      const globalContext = import_node_vm.default.createContext(global);
       globalContext.connections = 0;
       function unlink_socket() {
         try {
@@ -359,7 +360,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
         unixsocket.on("end", () => {
           import_qcobjects.logger.debug("A Unix socket connection was ended");
         });
-        import_qcobjects.global.connections += 1;
+        global.connections += 1;
         const unixReplServer = import_node_repl.default.start({
           prompt: "QCObjects Collab> ",
           input: unixsocket,
@@ -370,14 +371,14 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
         unixReplServer.on("exit", function() {
           unixsocket.end();
         });
-        unixReplServer.context.global = import_qcobjects.global;
+        unixReplServer.context.global = global;
         _defineReplCommands(unixReplServer, collabServer.commands);
       }).listen(import_qcobjects.CONFIG.get("collab-unix-socket", unixsocket_default));
       const http_server = import_node_net.default.createServer(function(httpsocket) {
         httpsocket.on("end", () => {
           import_qcobjects.logger.debug("A http connection was ended");
         });
-        import_qcobjects.global.connections += 1;
+        global.connections += 1;
         const httpReplServer = import_node_repl.default.start({
           prompt: "QCObjects Collab> ",
           input: httpsocket,
@@ -388,7 +389,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
         httpReplServer.on("exit", function() {
           httpsocket.end();
         });
-        httpReplServer.context.global = import_qcobjects.global;
+        httpReplServer.context.global = global;
         _defineReplCommands(httpReplServer, collabServer.commands);
       }).listen(import_qcobjects.CONFIG.get("collab-port", collab_port_default), import_qcobjects.CONFIG.get("collab-domain", collab_domain_default));
       http_server.on("error", function(e) {

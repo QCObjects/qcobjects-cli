@@ -27,16 +27,11 @@ var require_backend_php = __commonJS({
       static {
         __name(this, "PHPMicroservice");
       }
-      request;
-      stream;
       scriptFilePath;
       domain;
       tempFileName;
-      route;
-      body;
-      headers;
       constructor() {
-        super();
+        super({});
         const o = this;
         logger.debug("PHP Microservice executing");
         const microservice = this;
@@ -265,6 +260,7 @@ EOF`;
         }
       }
       finishWithBody(stream) {
+        if (!stream) return;
         try {
           stream.write(this.body);
           stream.end();

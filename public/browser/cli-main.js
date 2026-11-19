@@ -93,7 +93,7 @@ var global = (() => {
             process.exit(1);
             return;
           }
-          (0, import_node_child_process.exec)(`npm i --save-dev ${appTemplateName}`, () => {
+          (0, import_node_child_process.exec)(`npm i --save-dev --legacy-peer-deps ${appTemplateName}`, () => {
             (async () => {
               const _package_json_template_file = await import(_package_json_template_fname);
               _package_json_template_file.name = appName;
@@ -102,48 +102,57 @@ var global = (() => {
               import_node_fs.default.writeFileSync(_package_json_file, JSON.stringify(_package_json_template_file, null, 4));
               import_qcobjects2.logger.info("Good! App Templates was installed!");
               console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
-              switchCommander.copyTemplate(import_node_path.default.resolve((0, import_qcobjects2.findPackageNodePath)(appTemplateName), appTemplateName), import_node_path.default.resolve(import_qcobjects2.CONFIG.get("projectPath"), "./")).then(() => {
-                (0, import_node_child_process.exec)("npm uninstall " + appTemplateName + " --save && npm cache verify", (err2) => {
+              const _template_path = (0, import_qcobjects2.findPackageNodePath)(appTemplateName);
+              if (!_template_path) throw new Error("Template package must be installed before copyTemplate can run");
+              switchCommander.copyTemplate(import_node_path.default.resolve(_template_path, appTemplateName), import_node_path.default.resolve(import_qcobjects2.CONFIG.get("projectPath"), "./")).then(() => {
+                (0, import_node_child_process.exec)("npm uninstall " + appTemplateName + " --save", (err2) => {
                   if (err2) {
                     throw Error(err2.message);
                     process.exit(1);
                     return;
                   }
-                  (0, import_node_child_process.execSync)("npm install --save-dev qcobjects-cli ");
+                  (0, import_node_child_process.exec)("npm cache verify", () => {
+                  });
+                  (0, import_node_child_process.execSync)("npm install --save-dev --legacy-peer-deps qcobjects-cli ");
                 });
-                (0, import_node_child_process.exec)("npm cache verify && npm i ", (err2) => {
-                  if (err2) {
-                    throw Error(err2.message);
-                    process.exit(1);
-                    return;
-                  }
-                  import_qcobjects2.logger.info("Good! Your application is done. You can play with QCObjects now!");
-                  import_qcobjects2.logger.info("I will create the SSL certificates now. It may take some time...");
-                  (0, import_node_child_process.exec)("qcobjects-createcert", () => {
-                    import_qcobjects2.logger.info("Test certificates generated");
-                    const githubService = (0, import_qcobjects2.New)(import_qcobjects2.Service);
-                    githubService.url = "https://raw.githubusercontent.com/QuickCorp/QCObjects/main/.gitignore";
-                    githubService.headers = {
-                      Accept: "application/vnd.github+json",
-                      "X-GitHub-Api-Version": "2022-11-28",
-                      "User-Agent": "qcobjects-cli"
-                    };
-                    githubService.done = () => {
-                    };
-                    (0, import_qcobjects2.serviceLoader)(githubService).then(({ service }) => {
-                      import_node_fs.default.writeFileSync(import_node_path.default.resolve(import_qcobjects2.CONFIG.get("projectPath"), "./.gitignore"), service.template);
-                      try {
-                        (0, import_node_child_process.execSync)("git init");
-                        import_qcobjects2.logger.debug("Git initialized.");
-                      } catch (e) {
-                        import_qcobjects2.logger.debug("Could not initialize git.");
-                      }
+                (0, import_node_child_process.exec)("npm cache verify", () => {
+                  (0, import_node_child_process.exec)("npm i --legacy-peer-deps ", (err2) => {
+                    if (err2) {
+                      throw Error(err2.message);
+                      process.exit(1);
+                      return;
+                    }
+                    import_qcobjects2.logger.info("Good! Your application is done. You can play with QCObjects now!");
+                    import_qcobjects2.logger.info("I will create the SSL certificates now. It may take some time...");
+                    (0, import_node_child_process.exec)("qcobjects-createcert", () => {
+                      import_qcobjects2.logger.info("Test certificates generated");
+                      const githubService = (0, import_qcobjects2.New)(import_qcobjects2.Service);
+                      githubService.url = "https://raw.githubusercontent.com/QCObjects/QCObjects/main/.gitignore";
+                      githubService.headers = {
+                        Accept: "application/vnd.github+json",
+                        "X-GitHub-Api-Version": "2022-11-28",
+                        "User-Agent": "qcobjects-cli"
+                      };
+                      githubService.done = () => {
+                      };
+                      githubService.fail = () => {
+                        import_qcobjects2.logger.debug("Could not fetch .gitignore from GitHub, skipping.");
+                      };
+                      (0, import_qcobjects2.serviceLoader)(githubService)?.then(({ service }) => {
+                        import_node_fs.default.writeFileSync(import_node_path.default.resolve(import_qcobjects2.CONFIG.get("projectPath"), "./.gitignore"), service.template);
+                        try {
+                          (0, import_node_child_process.execSync)("git init");
+                          import_qcobjects2.logger.debug("Git initialized.");
+                        } catch (e) {
+                          import_qcobjects2.logger.debug("Could not initialize git.");
+                        }
+                      });
+                    }).stdout?.on("data", function(data) {
+                      console.log(data);
                     });
                   }).stdout?.on("data", function(data) {
                     console.log(data);
                   });
-                }).stdout?.on("data", function(data) {
-                  console.log(data);
                 });
               }).catch((e) => {
                 console.log(e);
@@ -169,29 +178,27 @@ var global = (() => {
       super();
       this.program = import_commander.default;
     }
-    shellCommands(_shell_commands) {
-      return new Promise(function(resolve_all, reject_all) {
-        var _promises_set = _shell_commands.map(
-          function(shell_command) {
-            return new Promise(
-              function(resolve, reject) {
-                import_qcobjects2.logger.debug(shell_command);
-                (0, import_node_child_process.exec)(shell_command, (err, stdout, stderr) => {
-                  if (!err) {
-                    resolve(stdout);
-                  } else {
-                    import_qcobjects2.logger.debug(`[FAILED]: ${shell_command}`);
-                    import_qcobjects2.logger.debug(`${stderr}`);
-                    reject(stderr);
-                  }
-                }).stdout?.on("data", function(data) {
-                  import_qcobjects2.logger.info(data);
-                });
-              }
-            ).catch((e) => reject_all(e));
-          }
-        );
-      }).catch((e) => console.log(e));
+    async shellCommands(_shell_commands) {
+      const results = [];
+      for (const shell_command of _shell_commands) {
+        const result = await new Promise((resolve, reject) => {
+          import_qcobjects2.logger.debug(shell_command);
+          const child = (0, import_node_child_process.exec)(shell_command, (err, stdout, stderr) => {
+            if (!err) {
+              resolve(stdout);
+            } else {
+              import_qcobjects2.logger.debug(`[FAILED]: ${shell_command}`);
+              import_qcobjects2.logger.debug(`${stderr}`);
+              reject(stderr);
+            }
+          });
+          child.stdout?.on("data", function(data) {
+            import_qcobjects2.logger.info(data);
+          });
+        });
+        results.push(result);
+      }
+      return results;
     }
     fileListRecursive(dir) {
       var instance = this;
@@ -248,9 +255,10 @@ var global = (() => {
           super({ name, data });
           this.data = data;
         }
-        done({ request, component }) {
-          super.done({ request, component });
+        async done({ request, component }) {
+          await super.done({ request, component });
           writeContent(component);
+          return { request, component };
         }
       }
       return new Promise(() => {

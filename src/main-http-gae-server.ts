@@ -248,7 +248,6 @@ class BackendMicroservice extends InheritClass {
   get: any;
   route: any;
   headers: any;
-  body!: object;
   stream: any;
 
   constructor(o: any) {
@@ -388,7 +387,6 @@ class BackendMicroservice extends InheritClass {
 Export(BackendMicroservice);
 
 class HTTPServerResponse extends InheritClass {
-  body!: string;
   stream: any;
   headers: { ":status": number; "content-type": string; };
   fileDispatcher: any;

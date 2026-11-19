@@ -35,7 +35,7 @@ var global = (() => {
   var import_node_fs = __toESM(require("node:fs"));
   var import_node_path = __toESM(require("node:path"));
   var import_node_url = require("node:url");
-  var import_glob = __toESM(require("glob"));
+  var import_glob = require("glob");
   var import_eslint = require("eslint");
   var import_globals = __toESM(require("globals"));
   var tsParserModule = __toESM(require("@typescript-eslint/parser"));
@@ -94,7 +94,7 @@ var global = (() => {
             const cwd = process.cwd();
             const requestedTargets = targets.length > 0 ? targets : DEFAULT_TARGETS;
             const ignoreFlags = DEFAULT_IGNORES.map((ignored) => new RegExp(ignored.replace(/\*\*/g, ".*")));
-            const files = requestedTargets.flatMap((target) => import_glob.default.sync(target, { cwd, nodir: true })).filter((file) => !ignoreFlags.some((flag) => flag.test(file)));
+            const files = requestedTargets.flatMap((target) => (0, import_glob.sync)(target, { cwd, nodir: true })).filter((file) => !ignoreFlags.some((flag) => flag.test(file)));
             if (files.length === 0) {
               console.warn(`No files matched: ${requestedTargets.join(", ")}`);
               process.exit(0);

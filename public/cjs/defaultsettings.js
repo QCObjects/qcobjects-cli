@@ -40,7 +40,7 @@ const __get_version__ = () => {
             return node_fs_2.default.readFileSync(filePath).toString();
         }
         catch (error) {
-            qcobjects_1.logger.debug(`Error reading file at ${filePath}:`, error.message);
+            qcobjects_1.logger.debug(`Error reading file at ${filePath}: ${error.message}`);
             return JSON.stringify({ version: "0.0.0" });
         }
     };
@@ -203,8 +203,14 @@ const __load_default_settings__ = () => {
         const projectPath = (0, exports.getProjectPath)();
         const loadDefaultRoutes = async () => {
             return await new Promise((resolve, reject) => {
-                const sdkPath = node_path_1.default.resolve((0, qcobjects_1.findPackageNodePath)("qcobjects-sdk"), "qcobjects-sdk");
-                const qcobjectsPath = node_path_1.default.resolve((0, qcobjects_1.findPackageNodePath)("qcobjects"), "qcobjects");
+                const _sdk_path = (0, qcobjects_1.findPackageNodePath)("qcobjects-sdk");
+                if (!_sdk_path)
+                    throw new Error("qcobjects-sdk must be installed");
+                const sdkPath = node_path_1.default.resolve(_sdk_path, "qcobjects-sdk");
+                const _qcobjects_path = (0, qcobjects_1.findPackageNodePath)("qcobjects");
+                if (!_qcobjects_path)
+                    throw new Error("qcobjects must be installed");
+                const qcobjectsPath = node_path_1.default.resolve(_qcobjects_path, "qcobjects");
                 let backend = qcobjects_1.CONFIG.get("backend");
                 if (typeof backend === "undefined") {
                     backend = {};
@@ -259,7 +265,10 @@ const __load_default_settings__ = () => {
         const projectPath = qcobjects_1.CONFIG.get("projectPath", `${process.cwd()}/`);
         qcobjects_1.logger.debug(`CONFIG.projectPath is set to ${projectPath}`);
         const findPath = (p) => {
-            const packagePath = node_path_1.default.resolve((0, qcobjects_1.findPackageNodePath)(p), p);
+            const _p_path = (0, qcobjects_1.findPackageNodePath)(p);
+            if (!_p_path)
+                throw new Error(`${p} must be installed`);
+            const packagePath = node_path_1.default.resolve(_p_path, p);
             return packagePath;
         };
         const getPackageJSON = (p) => {
@@ -386,7 +395,7 @@ const __load_default_settings__ = () => {
                         }
                     })).then(() => qcobjects_1.logger.info("Commands loaded"))
                         .catch(error => {
-                        qcobjects_1.logger.error("Failed to load commands:", error);
+                        qcobjects_1.logger.error(`Failed to load commands: ${error}`);
                         throw error;
                     });
                 }

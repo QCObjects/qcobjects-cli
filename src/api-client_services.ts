@@ -24,10 +24,10 @@
 import { Package, Service, logger } from "qcobjects";
 
 export class QuickCorpCloud extends Service {
-  headers: any;
-  url: any;
-  basePath: any;
-  data: any;
+  declare headers: any;
+  declare url: any;
+  declare basePath: any;
+  declare data: any;
   constructor({
     name = "quickcorp_cloud",
     external = true,
@@ -63,9 +63,8 @@ export class QuickCorpCloud extends Service {
     this.data = o.data;
   }
 
-  done(service: any, standardResponse: any) {
-    // service loaded
-    logger.debug(standardResponse);
+  done({ request, service }: { request: any; service: any }) {
+    logger.debug("Service response loaded");
   }
 
   fail(e: any) {

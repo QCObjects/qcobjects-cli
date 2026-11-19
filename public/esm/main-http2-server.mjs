@@ -12,7 +12,7 @@ import { FileDispatcher } from "./main-file";
 import { PipeLog } from "./common-pipelog";
 const absolutePath = path.resolve(__dirname, "./");
 const ImportMicroservice = /* @__PURE__ */ __name(function(microservicePackage) {
-  var _ret_;
+  let _ret_;
   var standardPath = findPackageNodePath(microservicePackage) || findPackageNodePath(microservicePackage + ".js");
   if (standardPath !== null) {
     _ret_ = Import(microservicePackage);
@@ -34,7 +34,6 @@ class HTTP2ServerResponse extends InheritClass {
   request;
   headers;
   stream;
-  body;
   constructor({
     headers = {
       ":status": 200,

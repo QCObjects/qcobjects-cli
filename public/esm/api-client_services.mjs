@@ -5,10 +5,6 @@ class QuickCorpCloud extends Service {
   static {
     __name(this, "QuickCorpCloud");
   }
-  headers;
-  url;
-  basePath;
-  data;
   constructor({
     name = "quickcorp_cloud",
     external = true,
@@ -40,8 +36,8 @@ class QuickCorpCloud extends Service {
     this.url = this.basePath + o.apiMethod;
     this.data = o.data;
   }
-  done(service, standardResponse) {
-    logger.debug(standardResponse);
+  done({ request, service }) {
+    logger.debug("Service response loaded");
   }
   fail(e) {
     logger.debug(e);

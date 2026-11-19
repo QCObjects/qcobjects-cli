@@ -105,7 +105,9 @@ export class SwitchCommander extends InheritClass {
 
             console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
 
-            switchCommander.copyTemplate(path.resolve(findPackageNodePath(appTemplateName), appTemplateName), path.resolve(CONFIG.get("projectPath"), "./"))
+            const _template_path = findPackageNodePath(appTemplateName);
+            if (!_template_path) throw new Error("Template package must be installed before copyTemplate can run");
+            switchCommander.copyTemplate(path.resolve(_template_path, appTemplateName), path.resolve(CONFIG.get("projectPath"), "./"))
               .then(() => {
 
                 exec("npm uninstall " + appTemplateName + " --save", err => {
@@ -154,8 +156,7 @@ export class SwitchCommander extends InheritClass {
                     githubService.fail = () => {
                       logger.debug("Could not fetch .gitignore from GitHub, skipping.");
                     };
-                    serviceLoader(githubService)
-                      .then(({ service }: { service: any }) => {
+                    (serviceLoader(githubService) as Promise<any>)?.then(({ service }: { service: any }) => {
                         fs.writeFileSync(path.resolve(CONFIG.get("projectPath"), "./.gitignore"), service.template);
                         try {
                           execSync("git init");
@@ -296,9 +297,10 @@ export class SwitchCommander extends InheritClass {
         this.data = data;
       }
 
-      done({ request, component }: { request: any, component: any }) {
-        super.done({ request, component });
+      async done({ request, component }: { request: any, component: any }): Promise<any> {
+        await super.done({ request, component });
         writeContent(component);
+        return { request, component };
       }
     }
 

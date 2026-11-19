@@ -38,16 +38,11 @@ const fixWinCmd = function (commandline) {
     return commandline;
 };
 class PHPMicroservice extends qcobjects_1.BackendMicroservice {
-    request;
-    stream;
     scriptFilePath;
     domain;
     tempFileName;
-    route;
-    body;
-    headers;
     constructor() {
-        super();
+        super({}); // base class fills in defaults (domain, basePath, body, stream, request)
         const o = this;
         qcobjects_1.logger.debug("PHP Microservice executing");
         const microservice = this;
@@ -287,6 +282,8 @@ EOF`;
         }
     }
     finishWithBody(stream) {
+        if (!stream)
+            return;
         try {
             stream.write(this.body);
             stream.end();
