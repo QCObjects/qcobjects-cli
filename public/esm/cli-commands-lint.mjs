@@ -3,7 +3,7 @@ var __name = (target, value) => __defProp(target, "name", { value, configurable:
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import glob from "glob";
+import { sync as globSync } from "glob";
 import { Linter } from "eslint";
 import globals from "globals";
 import * as tsParserModule from "@typescript-eslint/parser";
@@ -62,7 +62,7 @@ class CommandHandler extends InheritClass {
           const cwd = process.cwd();
           const requestedTargets = targets.length > 0 ? targets : DEFAULT_TARGETS;
           const ignoreFlags = DEFAULT_IGNORES.map((ignored) => new RegExp(ignored.replace(/\*\*/g, ".*")));
-          const files = requestedTargets.flatMap((target) => glob.sync(target, { cwd, nodir: true })).filter((file) => !ignoreFlags.some((flag) => flag.test(file)));
+          const files = requestedTargets.flatMap((target) => globSync(target, { cwd, nodir: true })).filter((file) => !ignoreFlags.some((flag) => flag.test(file)));
           if (files.length === 0) {
             console.warn(`No files matched: ${requestedTargets.join(", ")}`);
             process.exit(0);
