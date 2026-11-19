@@ -8,7 +8,11 @@ var global = (() => {
   var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
   var __commonJS = (cb, mod) => function __require() {
-    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    try {
+      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    } catch (e) {
+      throw mod = 0, e;
+    }
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
@@ -45,16 +49,11 @@ var global = (() => {
         static {
           __name(this, "PHPMicroservice");
         }
-        request;
-        stream;
         scriptFilePath;
         domain;
         tempFileName;
-        route;
-        body;
-        headers;
         constructor() {
-          super();
+          super({});
           const o = this;
           import_qcobjects.logger.debug("PHP Microservice executing");
           const microservice = this;
@@ -283,6 +282,7 @@ EOF`;
           }
         }
         finishWithBody(stream) {
+          if (!stream) return;
           try {
             stream.write(this.body);
             stream.end();

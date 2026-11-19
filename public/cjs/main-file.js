@@ -36,7 +36,6 @@ class FileDispatcher extends qcobjects_1.InheritClass {
     headers;
     templateURI;
     template;
-    body;
     constructor({ name = qcobjects_1.CONFIG.get("documentRootFileIndex"), template = "", templateURI = qcobjects_1.CONFIG.get("documentRootFileIndex"), headers = {}, body = "", filename = "", scriptname, pathname, done }) {
         super({
             name,

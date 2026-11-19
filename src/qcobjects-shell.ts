@@ -32,7 +32,7 @@ const absolutePath = path.resolve( __dirname, "./" );
 import vm from "vm";
 
 import {InheritClass, global} from "qcobjects";
-import "./defaultsettings";
+import {__get_version_string__} from "./defaultsettings";
 import readline from "readline";
 
 
@@ -75,7 +75,7 @@ class Main extends InheritClass {
     if (process.stdin.isTTY)
       process.stdin.setRawMode(true);
     
-    const qcobjects_version = global.__get_version_string__();
+    const qcobjects_version = __get_version_string__();
     
     const rl = readline.createInterface({
       input: process.stdin,

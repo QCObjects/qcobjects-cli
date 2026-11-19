@@ -29,7 +29,6 @@ class JiraCloud extends qcobjects_1.Service {
     username_password;
     username;
     password;
-    headers;
     url;
     apiMethod;
     data;
@@ -56,9 +55,8 @@ class JiraCloud extends qcobjects_1.Service {
         this.url = this.basePath + o.apiMethod;
         this.data = o.data;
     }
-    done(service, standardResponse) {
-        // service loaded
-        qcobjects_1.logger.debug(standardResponse);
+    done({ request, service }) {
+        qcobjects_1.logger.debug("Service response loaded");
     }
     fail(e) {
         qcobjects_1.logger.debug(e);

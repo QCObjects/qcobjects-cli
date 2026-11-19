@@ -21,7 +21,10 @@ declare module "api-client_services" {
             withCredentials?: boolean | undefined;
         });
         _new_(o: any): void;
-        done(service: any, standardResponse: any): void;
+        done({ request, service }: {
+            request: any;
+            service: any;
+        }): void;
         fail(e: any): void;
     }
 }
@@ -75,7 +78,10 @@ declare module "client_services" {
             url?: string | undefined;
             withCredentials?: boolean | undefined;
         });
-        done(service: any, standardResponse: any): void;
+        done({ request, service }: {
+            request: any;
+            service: any;
+        }): void;
         fail(e: any): void;
     }
 }
@@ -293,7 +299,6 @@ declare module "main-file" {
         headers: any;
         templateURI: string;
         template: any;
-        body: any;
         constructor({ name, template, templateURI, headers, body, filename, scriptname, pathname, done }: {
             name: string;
             template: string;
@@ -399,8 +404,6 @@ declare module "qcobjects-http2-server" {
     */
     import "defaultsettings";
 }
-declare module "qcobjects-shell" {
-    import "defaultsettings";
-}
+declare module "qcobjects-shell" { }
 declare module "backend/backend-microservice-static" { }
 declare module "backend/backend-php" { }
