@@ -23,7 +23,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import glob from "glob";
+import { sync as globSync } from "glob";
 import { Linter } from "eslint";
 import globals from "globals";
 import * as tsParserModule from "@typescript-eslint/parser";
@@ -88,7 +88,7 @@ export class CommandHandler extends InheritClass {
           const requestedTargets = targets.length > 0 ? targets : DEFAULT_TARGETS;
           const ignoreFlags = DEFAULT_IGNORES.map(ignored => new RegExp(ignored.replace(/\*\*/g, ".*")));
           const files = requestedTargets
-            .flatMap(target => glob.sync(target, { cwd, nodir: true }))
+            .flatMap(target => globSync(target, { cwd, nodir: true }))
             .filter((file: string) => !ignoreFlags.some(flag => flag.test(file)));
 
           if (files.length === 0) {

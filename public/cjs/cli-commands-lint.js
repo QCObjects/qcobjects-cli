@@ -61,7 +61,7 @@ exports.CommandHandler = void 0;
 const node_fs_1 = __importDefault(require("node:fs"));
 const node_path_1 = __importDefault(require("node:path"));
 const node_url_1 = require("node:url");
-const glob_1 = __importDefault(require("glob"));
+const glob_1 = require("glob");
 const eslint_1 = require("eslint");
 const globals_1 = __importDefault(require("globals"));
 const tsParserModule = __importStar(require("@typescript-eslint/parser"));
@@ -116,7 +116,7 @@ class CommandHandler extends qcobjects_1.InheritClass {
                     const requestedTargets = targets.length > 0 ? targets : DEFAULT_TARGETS;
                     const ignoreFlags = DEFAULT_IGNORES.map(ignored => new RegExp(ignored.replace(/\*\*/g, ".*")));
                     const files = requestedTargets
-                        .flatMap(target => glob_1.default.sync(target, { cwd, nodir: true }))
+                        .flatMap(target => (0, glob_1.sync)(target, { cwd, nodir: true }))
                         .filter((file) => !ignoreFlags.some(flag => flag.test(file)));
                     if (files.length === 0) {
                         console.warn(`No files matched: ${requestedTargets.join(", ")}`);
