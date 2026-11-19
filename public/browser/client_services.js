@@ -32,7 +32,6 @@ var global = (() => {
     username_password;
     username;
     password;
-    headers;
     url;
     apiMethod;
     data;
@@ -69,8 +68,8 @@ var global = (() => {
       this.url = this.basePath + o.apiMethod;
       this.data = o.data;
     }
-    done(service, standardResponse) {
-      import_qcobjects.logger.debug(standardResponse);
+    done({ request, service }) {
+      import_qcobjects.logger.debug("Service response loaded");
     }
     fail(e) {
       import_qcobjects.logger.debug(e);

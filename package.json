@@ -1,6 +1,6 @@
 {
   "name": "qcobjects-cli",
-  "version": "2.7.4",
+  "version": "2.7.5",
   "description": "qcobjects cli command line tool",
   "main": "public/cjs/index.js",
   "module": "public/esm/index.mjs",
@@ -158,6 +158,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^2.1.4",
     "@eslint/js": "^8.56.0",
+    "@types/eslint": "^9.6.1",
     "@types/glob": "^8.1.0",
     "@types/jasmine": "^5.1.4",
     "@types/mime": "^3.0.4",

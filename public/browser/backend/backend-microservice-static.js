@@ -33,11 +33,7 @@ var global = (() => {
       static {
         __name(this, "Microservice");
       }
-      stream;
       fileName;
-      route;
-      request;
-      body;
       finishWithBody() {
       }
       done() {
@@ -99,7 +95,7 @@ var global = (() => {
             stream2.writeHead(200, headers);
             stream2.write(import_node_fs.default.readFileSync(fileName2).toString());
             stream2.on("close", () => {
-              import_qcobjects.logger.info("closing static file", fileName2);
+              import_qcobjects.logger.info(`closing static file ${fileName2}`);
             });
           } catch (e) {
             if (e.errno == -2) {
@@ -110,7 +106,7 @@ var global = (() => {
               stream2.writeHead(404, headers);
               stream2.write("<h1>404 - FILE NOT FOUND</h1>");
               stream2.on("close", () => {
-                import_qcobjects.logger.info("closing static file with error: ", fileName2);
+                import_qcobjects.logger.info(`closing static file with error: ${fileName2}`);
               });
             }
             import_qcobjects.logger.warn(e);
@@ -148,7 +144,7 @@ var global = (() => {
                 resolve();
               } catch (e) {
                 import_qcobjects.logger.warn("\u{1F926} Something went wrong \u{1F926} when trying to deliver a static path: " + microservice.fileName);
-                reject(e);
+                reject(e instanceof Error ? e : new Error(String(e)));
               }
             } else {
               import_qcobjects.logger.info("There is no redirect_to setting declared in route properties. \n Skipping static delivery...");

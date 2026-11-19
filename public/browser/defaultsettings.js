@@ -48,7 +48,7 @@ var global = (() => {
       try {
         return import_node_fs2.default.readFileSync(filePath).toString();
       } catch (error) {
-        import_qcobjects2.logger.debug(`Error reading file at ${filePath}:`, error.message);
+        import_qcobjects2.logger.debug(`Error reading file at ${filePath}: ${error.message}`);
         return JSON.stringify({ version: "0.0.0" });
       }
     }, "readVersionFile");
@@ -75,9 +75,23 @@ var global = (() => {
   (0, import_qcobjects2.Export)(__get_version_string__);
   (0, import_qcobjects2.Export)(getProjectPath);
   const __load_default_settings__ = /* @__PURE__ */ __name(() => {
-    import_qcobjects2.CONFIG.set("domain", "$ENV(DOMAIN)");
-    import_qcobjects2.CONFIG.set("certificate_provider", "$ENV(CERTIFICATE_PROVIDER)");
-    import_qcobjects2.CONFIG.set("devmode", "$ENV(DEVMODE)");
+    function ENV(_component, arg) {
+      if (typeof process === "undefined") {
+        return "";
+      }
+      const commaIndex = arg.indexOf(",");
+      if (commaIndex === -1) {
+        return process.env[arg.trim()] ?? "";
+      }
+      const varName = arg.substring(0, commaIndex).trim();
+      const defaultValue = arg.substring(commaIndex + 1).trim();
+      return process.env[varName] ?? defaultValue;
+    }
+    __name(ENV, "ENV");
+    import_qcobjects2.Processor.setProcessor(ENV);
+    import_qcobjects2.CONFIG.set("domain", "$ENV(DOMAIN,localhost)");
+    import_qcobjects2.CONFIG.set("certificate_provider", "$ENV(CERTIFICATE_PROVIDER,self_signed)");
+    import_qcobjects2.CONFIG.set("devmode", "$ENV(DEVMODE,info)");
     import_qcobjects2.CONFIG.set("autodiscover", true);
     import_qcobjects2.CONFIG.set("autodiscover_commands", true);
     import_qcobjects2.CONFIG.set("autodiscover_handlers", true);
@@ -92,18 +106,18 @@ var global = (() => {
     import_qcobjects2.CONFIG.set("private-key-pem", "$config(domain)-privkey.pem");
     import_qcobjects2.CONFIG.set("private-cert-pem", "$config(domain)-cert.pem");
     import_qcobjects2.CONFIG.set("enableShellCommands", true);
-    import_qcobjects2.CONFIG.set("OPENAI_API_KEY", "$ENV(OPENAI_API_KEY)");
+    import_qcobjects2.CONFIG.set("OPENAI_API_KEY", "$ENV(OPENAI_API_KEY,)");
     const backend = {
       db_engine: {
-        name: "$ENV(ENGINE_NAME)",
-        databaseName: "$ENV(DATABASE_NAME)"
+        name: "$ENV(ENGINE_NAME,)",
+        databaseName: "$ENV(DATABASE_NAME,)"
       },
       auth: {
         enabled: true,
-        defaultUser: "$ENV(DEFAULT_USER)",
-        defaultPasswd: "$ENV(DEFAULT_PASSWORD)",
-        microsoftapikey: "$ENV(MICROSOFT_API_KEY)",
-        googleapikey: "$ENV(GOOGLE_API_KEY)"
+        defaultUser: "$ENV(DEFAULT_USER,)",
+        defaultPasswd: "$ENV(DEFAULT_PASSWORD,)",
+        microsoftapikey: "$ENV(MICROSOFT_API_KEY,)",
+        googleapikey: "$ENV(GOOGLE_API_KEY,)"
       },
       routes: []
     };
@@ -170,7 +184,7 @@ var global = (() => {
       }
       setDevMode(import_qcobjects2.CONFIG.get("devmode", ""));
       if (typeof import_qcobjects2.CONFIG.get("backend") !== "undefined") {
-        import_qcobjects2.global.set("backendAvailable", true);
+        (0, import_qcobjects2.set)("backendAvailable", true);
       }
       if (typeof import_qcobjects2.CONFIG.get("basePath") !== "undefined") {
         import_qcobjects2.logger.debug(`Changing the current directory: ${process.cwd()}`);
@@ -189,8 +203,12 @@ var global = (() => {
       const projectPath = getProjectPath();
       const loadDefaultRoutes = /* @__PURE__ */ __name(async () => {
         return await new Promise((resolve, reject) => {
-          const sdkPath = import_node_path.default.resolve((0, import_qcobjects2.findPackageNodePath)("qcobjects-sdk"), "qcobjects-sdk");
-          const qcobjectsPath = import_node_path.default.resolve((0, import_qcobjects2.findPackageNodePath)("qcobjects"), "qcobjects");
+          const _sdk_path = (0, import_qcobjects2.findPackageNodePath)("qcobjects-sdk");
+          if (!_sdk_path) throw new Error("qcobjects-sdk must be installed");
+          const sdkPath = import_node_path.default.resolve(_sdk_path, "qcobjects-sdk");
+          const _qcobjects_path = (0, import_qcobjects2.findPackageNodePath)("qcobjects");
+          if (!_qcobjects_path) throw new Error("qcobjects must be installed");
+          const qcobjectsPath = import_node_path.default.resolve(_qcobjects_path, "qcobjects");
           let backend2 = import_qcobjects2.CONFIG.get("backend");
           if (typeof backend2 === "undefined") {
             backend2 = {};
@@ -245,7 +263,9 @@ var global = (() => {
       const projectPath = import_qcobjects2.CONFIG.get("projectPath", `${process.cwd()}/`);
       import_qcobjects2.logger.debug(`CONFIG.projectPath is set to ${projectPath}`);
       const findPath = /* @__PURE__ */ __name((p) => {
-        const packagePath = import_node_path.default.resolve((0, import_qcobjects2.findPackageNodePath)(p), p);
+        const _p_path = (0, import_qcobjects2.findPackageNodePath)(p);
+        if (!_p_path) throw new Error(`${p} must be installed`);
+        const packagePath = import_node_path.default.resolve(_p_path, p);
         return packagePath;
       }, "findPath");
       const getPackageJSON = /* @__PURE__ */ __name((p) => {
@@ -365,7 +385,7 @@ var global = (() => {
                 }
               })
             ).then(() => import_qcobjects2.logger.info("Commands loaded")).catch((error) => {
-              import_qcobjects2.logger.error("Failed to load commands:", error);
+              import_qcobjects2.logger.error(`Failed to load commands: ${error}`);
               throw error;
             });
           } else {

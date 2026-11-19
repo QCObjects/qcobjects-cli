@@ -29,7 +29,7 @@ export class JiraCloud extends Service {
   username_password: string;
   username: any;
   password: any;
-  headers: any;
+  declare headers: any;
   url: any;
   apiMethod: any;
   data: any;
@@ -68,9 +68,8 @@ export class JiraCloud extends Service {
 
   }
 
-  done(service: any, standardResponse: any) {
-    // service loaded
-    logger.debug(standardResponse);
+  done({ request, service }: { request: any; service: any }) {
+    logger.debug("Service response loaded");
   }
 
   fail(e: any) {

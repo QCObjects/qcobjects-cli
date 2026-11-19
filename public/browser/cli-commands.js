@@ -32,6 +32,7 @@ var global = (() => {
     buildEsbuild: () => buildEsbuild,
     buildTypescript: () => buildTypescript,
     jiraCommand: () => jiraCommand,
+    lintCommand: () => lintCommand,
     publishStatic: () => publishStatic,
     versionCommand: () => versionCommand
   });
@@ -40,6 +41,7 @@ var global = (() => {
   var publishStatic = __toESM(require("./cli-commands-publish-static"));
   var buildTypescript = __toESM(require("./cli-commands-build-typescript"));
   var buildEsbuild = __toESM(require("./cli-commands-build-esbuild"));
+  var lintCommand = __toESM(require("./cli-commands-lint"));
   return __toCommonJS(cli_commands_exports);
 })();
 //# sourceMappingURL=cli-commands.js.map

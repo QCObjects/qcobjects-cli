@@ -212,7 +212,6 @@ class BackendMicroservice extends InheritClass {
   get;
   route;
   headers;
-  body;
   stream;
   constructor(o) {
     super(o);
@@ -342,7 +341,6 @@ class HTTPServerResponse extends InheritClass {
   static {
     __name(this, "HTTPServerResponse");
   }
-  body;
   stream;
   headers;
   fileDispatcher;
