@@ -14,7 +14,7 @@ const __get_version__ = /* @__PURE__ */ __name(() => {
     try {
       return fs.readFileSync(filePath).toString();
     } catch (error) {
-      logger.debug(`Error reading file at ${filePath}:`, error.message);
+      logger.debug(`Error reading file at ${filePath}: ${error.message}`);
       return JSON.stringify({ version: "0.0.0" });
     }
   }, "readVersionFile");
@@ -169,8 +169,12 @@ const __load_default_settings__ = /* @__PURE__ */ __name(() => {
     const projectPath = getProjectPath();
     const loadDefaultRoutes = /* @__PURE__ */ __name(async () => {
       return await new Promise((resolve, reject) => {
-        const sdkPath = path.resolve(findPackageNodePath("qcobjects-sdk"), "qcobjects-sdk");
-        const qcobjectsPath = path.resolve(findPackageNodePath("qcobjects"), "qcobjects");
+        const _sdk_path = findPackageNodePath("qcobjects-sdk");
+        if (!_sdk_path) throw new Error("qcobjects-sdk must be installed");
+        const sdkPath = path.resolve(_sdk_path, "qcobjects-sdk");
+        const _qcobjects_path = findPackageNodePath("qcobjects");
+        if (!_qcobjects_path) throw new Error("qcobjects must be installed");
+        const qcobjectsPath = path.resolve(_qcobjects_path, "qcobjects");
         let backend2 = CONFIG.get("backend");
         if (typeof backend2 === "undefined") {
           backend2 = {};
@@ -225,7 +229,9 @@ const __load_default_settings__ = /* @__PURE__ */ __name(() => {
     const projectPath = CONFIG.get("projectPath", `${process.cwd()}/`);
     logger.debug(`CONFIG.projectPath is set to ${projectPath}`);
     const findPath = /* @__PURE__ */ __name((p) => {
-      const packagePath = path.resolve(findPackageNodePath(p), p);
+      const _p_path = findPackageNodePath(p);
+      if (!_p_path) throw new Error(`${p} must be installed`);
+      const packagePath = path.resolve(_p_path, p);
       return packagePath;
     }, "findPath");
     const getPackageJSON = /* @__PURE__ */ __name((p) => {
@@ -345,7 +351,7 @@ const __load_default_settings__ = /* @__PURE__ */ __name(() => {
               }
             })
           ).then(() => logger.info("Commands loaded")).catch((error) => {
-            logger.error("Failed to load commands:", error);
+            logger.error(`Failed to load commands: ${error}`);
             throw error;
           });
         } else {

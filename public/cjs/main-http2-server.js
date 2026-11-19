@@ -37,7 +37,7 @@ const main_file_1 = require("./main-file");
 const common_pipelog_1 = require("./common-pipelog");
 const absolutePath = node_path_1.default.resolve(__dirname, "./");
 const ImportMicroservice = function (microservicePackage) {
-    var _ret_;
+    let _ret_;
     var standardPath = (0, qcobjects_1.findPackageNodePath)(microservicePackage) || (0, qcobjects_1.findPackageNodePath)(microservicePackage + ".js");
     if (standardPath !== null) {
         _ret_ = (0, qcobjects_1.Import)(microservicePackage);
@@ -58,7 +58,6 @@ class HTTP2ServerResponse extends qcobjects_1.InheritClass {
     request;
     headers;
     stream;
-    body;
     constructor({ headers = {
         ":status": 200,
         "content-type": "text/html",

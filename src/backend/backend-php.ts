@@ -38,16 +38,15 @@ const fixWinCmd = function (commandline: string) {
 
 
 class PHPMicroservice extends BackendMicroservice {
-  request: any;
-  stream: any;
+  declare request: any;
+  declare stream: any;
   scriptFilePath: any;
   domain: any;
   tempFileName!: string;
-  route: any;
-  body: any;
-  headers:any;
+  declare route: any;
+  declare headers: any;
   constructor() {
-    super();
+    super({} as any); // base class fills in defaults (domain, basePath, body, stream, request)
     const o = this;
 
     logger.debug("PHP Microservice executing");
@@ -317,9 +316,10 @@ EOF`;
     }
   }
 
-  finishWithBody(stream: { write: (arg0: any) => void; end: () => void; }) {
+  finishWithBody(stream?: import("stream").Writable | import("http2").Http2Stream) {
+    if (!stream) return;
     try {
-      stream.write(this.body);
+      stream.write(this.body as any);
       stream.end();
     } catch (e: any) {
       logger.debug("Something wrong writing the response for microservice" + e.toString());

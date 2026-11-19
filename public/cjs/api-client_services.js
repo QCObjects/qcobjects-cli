@@ -24,10 +24,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.QuickCorpCloud = void 0;
 const qcobjects_1 = require("qcobjects");
 class QuickCorpCloud extends qcobjects_1.Service {
-    headers;
-    url;
-    basePath;
-    data;
     constructor({ name = "quickcorp_cloud", external = true, useHTTP2 = true, cached = false, method = "post", headers = {
         "origin": "localhost",
         "content-type": "application/json"
@@ -50,9 +46,8 @@ class QuickCorpCloud extends qcobjects_1.Service {
         this.url = this.basePath + o.apiMethod;
         this.data = o.data;
     }
-    done(service, standardResponse) {
-        // service loaded
-        qcobjects_1.logger.debug(standardResponse);
+    done({ request, service }) {
+        qcobjects_1.logger.debug("Service response loaded");
     }
     fail(e) {
         qcobjects_1.logger.debug(e);

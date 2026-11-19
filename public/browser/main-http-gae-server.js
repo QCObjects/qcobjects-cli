@@ -88,7 +88,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
       });
       server = oHTTPServer.server;
       server?.on("error", (err) => console.error(err));
-      if (import_qcobjects.global.get("backendAvailable")) {
+      if ((0, import_qcobjects.get)("backendAvailable")) {
         import_qcobjects.logger.info("Loading backend interceptors...");
         const interceptors = import_qcobjects.CONFIG.get("backend", {}).interceptors;
         if (typeof interceptors !== "undefined") {
@@ -146,7 +146,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
         }
         this.request.pathname = this.request.pathname.substr(0, this.request.pathname.lastIndexOf("/"));
         import_qcobjects.logger.debug(import_common_pipelog.PipeLog.pipe(this.request));
-        if (import_qcobjects.global.get("backendAvailable")) {
+        if ((0, import_qcobjects.get)("backendAvailable")) {
           import_qcobjects.logger.info("Backend GAE Microservices Available");
           const routes = import_qcobjects.CONFIG.get("backend").routes;
           const selectedRoute = routes.filter((route) => {
@@ -244,7 +244,6 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
     get;
     route;
     headers;
-    body;
     stream;
     constructor(o) {
       super(o);
@@ -374,7 +373,6 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
     static {
       __name(this, "HTTPServerResponse");
     }
-    body;
     stream;
     headers;
     fileDispatcher;
