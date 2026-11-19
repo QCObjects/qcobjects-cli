@@ -150,7 +150,7 @@ declare module "cli-main" {
     import { InheritClass } from "qcobjects";
     export * as QuickCorpServices from "api-client_services";
     export * as customCommands from "cli-commands";
-    export const getPluginCommandsList: () => any;
+    export const getPluginCommandsList: () => any[];
     export class SwitchCommander extends InheritClass {
         choiceOption: {
             generateSw: (_appName: boolean, options: {
