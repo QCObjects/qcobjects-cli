@@ -11,7 +11,7 @@ import { FileDispatcher } from "./main-file";
 import { PipeLog } from "./common-pipelog";
 const absolutePath = path.resolve(__dirname, "./");
 const ImportMicroservice = /* @__PURE__ */ __name(function(microservicePackage) {
-  var _ret_;
+  let _ret_;
   var standardPath = findPackageNodePath(microservicePackage) || findPackageNodePath(microservicePackage + ".js");
   if (standardPath !== null) {
     _ret_ = Import(microservicePackage);
@@ -29,7 +29,6 @@ class BackendMicroservice extends InheritClass {
   static {
     __name(this, "BackendMicroservice");
   }
-  body;
   stream;
   req;
   get;
@@ -201,7 +200,6 @@ class HTTPServerResponse extends InheritClass {
   fileDispatcher;
   request;
   headers;
-  body;
   constructor({
     headers = {
       "status": 200,

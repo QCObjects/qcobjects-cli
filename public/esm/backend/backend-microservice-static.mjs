@@ -10,11 +10,7 @@ Package("com.qcobjects.backend.microservice.static", [
     static {
       __name(this, "Microservice");
     }
-    stream;
     fileName;
-    route;
-    request;
-    body;
     finishWithBody() {
     }
     done() {
@@ -76,7 +72,7 @@ Package("com.qcobjects.backend.microservice.static", [
           stream2.writeHead(200, headers);
           stream2.write(fs.readFileSync(fileName2).toString());
           stream2.on("close", () => {
-            logger.info("closing static file", fileName2);
+            logger.info(`closing static file ${fileName2}`);
           });
         } catch (e) {
           if (e.errno == -2) {
@@ -87,7 +83,7 @@ Package("com.qcobjects.backend.microservice.static", [
             stream2.writeHead(404, headers);
             stream2.write("<h1>404 - FILE NOT FOUND</h1>");
             stream2.on("close", () => {
-              logger.info("closing static file with error: ", fileName2);
+              logger.info(`closing static file with error: ${fileName2}`);
             });
           }
           logger.warn(e);

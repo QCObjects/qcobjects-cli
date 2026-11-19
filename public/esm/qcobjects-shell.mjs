@@ -11,8 +11,8 @@ var __commonJS = (cb, mod) => function __require() {
 };
 import path from "path";
 import vm from "vm";
-import { InheritClass, global } from "qcobjects";
-import "./defaultsettings";
+import { InheritClass } from "qcobjects";
+import { __get_version_string__ } from "./defaultsettings";
 import readline from "readline";
 var require_qcobjects_shell = __commonJS({
   "src/qcobjects-shell.ts"(exports, module) {
@@ -64,7 +64,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
         readline.emitKeypressEvents(process.stdin);
         if (process.stdin.isTTY)
           process.stdin.setRawMode(true);
-        const qcobjects_version = global.__get_version_string__();
+        const qcobjects_version = __get_version_string__();
         const rl = readline.createInterface({
           input: process.stdin,
           output: process.stdout,
