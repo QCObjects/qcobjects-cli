@@ -313,22 +313,17 @@ export class HTTP2Server extends InheritClass {
       http2ServerInstance.request.method = headers[":method"];
       http2ServerInstance.request.path = rawPath;
 
-      // Fix pathname and scriptname initialization
-      let pathname = typeof http2ServerInstance.request.pathname === "string" ? http2ServerInstance.request.pathname : "/";
-      if (!pathname.startsWith("/")) pathname = "/" + pathname;
-      const pathParts = pathname.split("/");
-      if (pathParts.length > 0) {
-        if (pathname.indexOf(".") < 0) {
-          http2ServerInstance.request.scriptname = CONFIG.get("documentRootFileIndex", "index.html");
-          http2ServerInstance.request.pathname = pathname;
-        } else {
-          http2ServerInstance.request.scriptname = pathParts[pathParts.length - 1] || CONFIG.get("documentRootFileIndex", "index.html");
-          http2ServerInstance.request.pathname = pathname.substr(0, pathname.lastIndexOf("/"));
-        }
-      } else {
+      // Fix pathname and scriptname initialization - restore v2.3/v2.4 semantics: always trim pathname
+      let rawPathname = typeof http2ServerInstance.request.pathname === "string" ? http2ServerInstance.request.pathname : "/";
+      if (!rawPathname.startsWith("/")) rawPathname = "/" + rawPathname;
+      if (rawPathname.indexOf(".") < 0) {
         http2ServerInstance.request.scriptname = CONFIG.get("documentRootFileIndex", "index.html");
-        http2ServerInstance.request.pathname = "/";
+      } else {
+        const parts = rawPathname.split("/");
+        http2ServerInstance.request.scriptname = parts[parts.length - 1] || CONFIG.get("documentRootFileIndex", "index.html");
       }
+      const lastSlash = rawPathname.lastIndexOf("/");
+      http2ServerInstance.request.pathname = lastSlash > 0 ? rawPathname.substr(0, lastSlash) : "/";
 
       logger.debug(PipeLog.pipe(this.request));
 
