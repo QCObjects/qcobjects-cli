@@ -305,22 +305,25 @@ export class HTTP2Server extends InheritClass {
       stream.session.altsvc("h2=\":8000\"", stream.id);
       stream.session.altsvc("https=\":" + CONFIG.get("serverPortHTTPS") + "\"", stream.id);
       stream.session.altsvc("http=\":" + CONFIG.get("serverPortHTTP") + "\"", stream.id);
-      const request = Object.assign(New(HTTP2ServerRequest), URL.parse(headers[":path"]));
+      const rawPath = typeof headers[":path"] === "string" && headers[":path"] ? headers[":path"] : "/";
+      const request = Object.assign(New(HTTP2ServerRequest), URL.parse(rawPath));
       request.headers = headers;
       request.flags = flags;
       http2ServerInstance.request = request;
       http2ServerInstance.request.method = headers[":method"];
-      http2ServerInstance.request.path = headers[":path"];
+      http2ServerInstance.request.path = rawPath;
 
       // Fix pathname and scriptname initialization
-      const pathParts = http2ServerInstance.request.pathname.split("/");
+      let pathname = typeof http2ServerInstance.request.pathname === "string" ? http2ServerInstance.request.pathname : "/";
+      if (!pathname.startsWith("/")) pathname = "/" + pathname;
+      const pathParts = pathname.split("/");
       if (pathParts.length > 0) {
-        if (http2ServerInstance.request.pathname.indexOf(".") < 0) {
+        if (pathname.indexOf(".") < 0) {
           http2ServerInstance.request.scriptname = CONFIG.get("documentRootFileIndex", "index.html");
-          // Keep the original pathname as is, no need to reassign
+          http2ServerInstance.request.pathname = pathname;
         } else {
-          http2ServerInstance.request.scriptname = pathParts[pathParts.length - 1];
-          http2ServerInstance.request.pathname = http2ServerInstance.request.pathname.substr(0, http2ServerInstance.request.pathname.lastIndexOf("/"));
+          http2ServerInstance.request.scriptname = pathParts[pathParts.length - 1] || CONFIG.get("documentRootFileIndex", "index.html");
+          http2ServerInstance.request.pathname = pathname.substr(0, pathname.lastIndexOf("/"));
         }
       } else {
         http2ServerInstance.request.scriptname = CONFIG.get("documentRootFileIndex", "index.html");
