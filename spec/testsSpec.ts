@@ -11,5 +11,16 @@ describe("QCObjects Integrity", function () {
     console.log("Verifying the version of CLI Tool... OK");
   });
 
+  it("Backend routes are loadable", function () {
+    console.log("Verifying backend routes config exists...");
+    // Load default settings to initialize CONFIG
+    require("../src/defaultsettings");
+    const { CONFIG } = require("qcobjects");
+    const backend = CONFIG.get("backend");
+    expect(backend).toBeDefined();
+    expect(Array.isArray(backend.routes)).toBe(true);
+    console.log("Backend routes load test... OK");
+  });
+
 
 });
