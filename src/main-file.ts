@@ -61,9 +61,10 @@ export class FileDispatcher extends InheritClass {
 
     var o = this;
 
-    scriptname = o.scriptname;
+    scriptname = typeof o.scriptname === "string" && o.scriptname ? o.scriptname : CONFIG.get("documentRootFileIndex", "index.html");
     this.filename = scriptname;
-    pathname = (o.pathname !== "") ? (o.pathname + "/") : ("");
+    const safePathname = typeof o.pathname === "string" ? o.pathname : "";
+    pathname = (safePathname !== "") ? (safePathname + "/") : ("");
     var appTemplateInstance = this;
     if (typeof appTemplateInstance.headers === "undefined") {
       appTemplateInstance.headers = {
@@ -73,8 +74,9 @@ export class FileDispatcher extends InheritClass {
     }
 
     appTemplateInstance.done = o.done.bind(appTemplateInstance);
-    appTemplateInstance.templateURI = CONFIG.get("documentRoot") + pathname + scriptname;
-    appTemplateInstance.templateURI = appTemplateInstance.templateURI.replace("//", "/");
+    const docRoot = CONFIG.get("documentRoot") || path.join(process.cwd(), "public");
+    appTemplateInstance.templateURI = String(docRoot) + pathname + scriptname;
+    appTemplateInstance.templateURI = appTemplateInstance.templateURI.replace(/\/\//g, "/");
 
     if (appTemplateInstance.isTemplate()) {
       fs.readFile(appTemplateInstance.templateURI, function (err: any, data: any) {
