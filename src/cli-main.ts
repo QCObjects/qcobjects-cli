@@ -31,10 +31,191 @@ export * as customCommands from "./cli-commands";
 import { __get_version__, __get_version_string__ } from "./defaultsettings";
 import path from "node:path";
 import fs from "node:fs";
-import { exec, execSync } from "node:child_process";
+import os from "node:os";
+import zlib from "node:zlib";
+import { exec, execSync, spawn } from "node:child_process";
 import commander from "commander";
 
 const templatePwaPath = path.resolve(__dirname, "./templates/pwa/") + "/";
+
+type CommandResult = { code: number; stdout: string; stderr: string; output: string; };
+
+/* Runs a command without a shell and collects its output. Never rejects: the
+   caller inspects `code` so that a failure can be reported with the real
+   error instead of surfacing later as an unrelated crash. */
+const runCommand = function (command: string, args: string[], cwd: string, quiet = false): Promise<CommandResult> {
+  return new Promise<CommandResult>((resolve) => {
+    const isWindows = process.platform.toLowerCase().startsWith("win");
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+    const settle = (result: CommandResult) => {
+      if (!settled) {
+        settled = true;
+        resolve(result);
+      }
+    };
+    const child = spawn(command, args, { cwd, shell: isWindows });
+    child.stdout?.on("data", (data: Buffer) => {
+      stdout += data.toString();
+      if (!quiet) {
+        process.stdout.write(data);
+      }
+    });
+    child.stderr?.on("data", (data: Buffer) => {
+      stderr += data.toString();
+      if (!quiet) {
+        process.stderr.write(data);
+      }
+    });
+    child.on("error", (e: Error) => {
+      settle({ code: 127, stdout, stderr: `${stderr}${e.message}`, output: `${stdout}\n${stderr}\n${e.message}` });
+    });
+    child.on("close", (code: number | null) => {
+      settle({ code: code ?? 0, stdout, stderr, output: `${stdout}\n${stderr}` });
+    });
+  });
+};
+
+/* Reads the npm error output and turns the usual scaffolding blockers into
+   actionable advice instead of an opaque `MODULE_NOT_FOUND`. */
+const explainInstallFailure = function (output: string): string[] {
+  const hints: string[] = [];
+  const text = output.toLowerCase();
+  if (/spawn git enoent|spawn git eexist|not found: git|'git' is not recognized/.test(text)) {
+    hints.push("git is required to resolve a git-hosted dependency of this template. Install it " +
+      "(Alpine: `apk add git`) and run the install again.");
+  }
+  if (/gyp err!|node-gyp|prebuild-install|g\+\+|make: \*|python3?" is not in (path|found)|not found: python/.test(text)) {
+    hints.push("The sqlite3 native module (pulled in by qcobjects-admin) has no prebuilt binary for this platform, " +
+      "so a C toolchain is required: install python3, make and g++ (Alpine: `apk add python3 make g++`), " +
+      "then run `npm install --legacy-peer-deps` in the app directory.");
+  }
+  if (/etimedout|enotfound|econnrefused|network|registry/.test(text)) {
+    hints.push("The npm registry could not be reached. Check network access to the configured registry.");
+  }
+  return hints;
+};
+
+/* Minimal, dependency-free tar reader. `npm pack` gives us exactly the
+   template files; extracting them here avoids resolving the template's
+   dependency tree (no git, no native build, no 600-package download) just to
+   copy a directory. Handles ustar, pax extended headers and GNU long names. */
+const unpackTarball = function (tarballPath: string, destDir: string): void {
+  const archive = zlib.gunzipSync(fs.readFileSync(tarballPath));
+  const destinationRoot = path.resolve(destDir);
+  fs.mkdirSync(destinationRoot, { recursive: true });
+  let offset = 0;
+  let paxPath: string | null = null;
+  let longPath: string | null = null;
+
+  const readString = (header: Buffer, start: number, length: number): string => {
+    const field = header.subarray(start, start + length);
+    const end = field.indexOf(0);
+    return ((end === -1) ? (field) : (field.subarray(0, end))).toString("utf8");
+  };
+
+  const safeTarget = (entryName: string): string => {
+    const target = path.resolve(destinationRoot, entryName);
+    if (target !== destinationRoot && !target.startsWith(destinationRoot + path.sep)) {
+      throw new Error(`Refusing to extract "${entryName}": path escapes the destination directory`);
+    }
+    return target;
+  };
+
+  while ((offset + 512) <= archive.length) {
+    const header = archive.subarray(offset, offset + 512);
+    if (header.every((byte: number) => byte === 0)) {
+      break;
+    }
+    const typeflag = String.fromCharCode(header[156] as number);
+    const size = parseInt(readString(header, 124, 12).trim() || "0", 8) || 0;
+    const mode = parseInt(readString(header, 100, 8).trim() || "0", 8) || 0;
+    const dataStart = offset + 512;
+    const data = archive.subarray(dataStart, dataStart + size);
+    offset = dataStart + (Math.ceil(size / 512) * 512);
+
+    if (typeflag === "x") {
+      const match = /(?:^|\n)\d+ path=([^\n]+)/.exec(data.toString("utf8"));
+      paxPath = (match && typeof match[1] === "string") ? (match[1]) : (null);
+      continue;
+    }
+    if (typeflag === "L") {
+      longPath = data.toString("utf8").replace(/\0.*$/, "");
+      continue;
+    }
+    if (typeflag === "g") {
+      continue;
+    }
+
+    const prefix = readString(header, 345, 155);
+    const name = readString(header, 0, 100);
+    const entryName: string = (paxPath !== null) ? (paxPath) : ((longPath !== null) ? (longPath) : ((prefix !== "") ? (`${prefix}/${name}`) : (name)));
+    paxPath = null;
+    longPath = null;
+
+    if (typeflag === "5") {
+      fs.mkdirSync(safeTarget(entryName), { recursive: true });
+    } else if (typeflag === "0" || typeflag === "\0" || typeflag === "") {
+      const target = safeTarget(entryName);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, data);
+      if ((mode & 0o111) !== 0) {
+        fs.chmodSync(target, mode & 0o777);
+      }
+    }
+  }
+};
+
+/* Returns a directory holding the template package, plus a cleanup callback.
+   An already-installed template always wins (local development, --custom). */
+const acquireAppTemplate = async function (appTemplateName: string, projectPath: string): Promise<{ templateDir: string; cleanup: () => void; }> {
+  const installedPath = findPackageNodePath(appTemplateName);
+  if (installedPath) {
+    const localDir = path.resolve(installedPath, appTemplateName);
+    if (fs.existsSync(path.resolve(localDir, "package.json"))) {
+      logger.debug(`[create] Using template already installed at ${localDir}`);
+      return { templateDir: localDir, cleanup: () => undefined };
+    }
+  }
+
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "qcobjects-create-"));
+  const cleanup = () => {
+    try {
+      fs.rmSync(workDir, { recursive: true, force: true });
+    } catch (e: any) {
+      logger.debug(`[create] Could not remove temporary directory ${workDir}: ${e}`);
+    }
+  };
+
+  try {
+    logger.info(`[create] Downloading template package ${appTemplateName}...`);
+    const pack = await runCommand("npm", ["pack", appTemplateName, "--silent"], workDir);
+    if (pack.code !== 0) {
+      throw new Error(`Could not download template package "${appTemplateName}" (npm pack exited with ${pack.code}).`);
+    }
+    const tarballs = fs.readdirSync(workDir).filter((f: string) => f.toLowerCase().endsWith(".tgz"));
+    if (tarballs.length !== 1) {
+      throw new Error(`Could not download template package "${appTemplateName}": expected one tarball, found ${tarballs.length}.`);
+    }
+    const unpackDir = path.resolve(workDir, "unpacked");
+    unpackTarball(path.resolve(workDir, tarballs[0] as string), unpackDir);
+
+    const packRoot = path.resolve(unpackDir, "package");
+    const templateDir = fs.existsSync(path.resolve(packRoot, "package.json")) ? (packRoot) : (unpackDir);
+    if (!fs.existsSync(path.resolve(templateDir, "package.json"))) {
+      throw new Error(`Template package "${appTemplateName}" does not contain a package.json.`);
+    }
+    logger.debug(`[create] Template ${appTemplateName} unpacked at ${templateDir}`);
+    return { templateDir, cleanup };
+  } catch (e: any) {
+    cleanup();
+    if (e?.message && /^Could not|^Template|^Refusing/.test(e.message)) {
+      throw e;
+    }
+    throw new Error(`Could not prepare template package "${appTemplateName}" in ${projectPath}: ${e?.message ?? e}`);
+  }
+};
 
 export const getPluginCommandsList = () => {
   return global.ClassesList?.filter((c: { packageName: string; }) => c.packageName.startsWith("com.qcobjects.cli.commands."))
@@ -54,10 +235,8 @@ export class SwitchCommander extends InheritClass {
 
     },
     create: (_appName: boolean, options: { createAmp: any; createPwa: any; createPhp: any; createCustom: any; }) => {
-      const version = __get_version__();
       const switchCommander = this;
       const appName = (typeof _appName === "undefined" || _appName === true) ? ("MyAppName") : (_appName);
-
 
       let appTemplateName;
 
@@ -72,124 +251,94 @@ export class SwitchCommander extends InheritClass {
       } else {
         appTemplateName = "qcobjectsnewapp";
       }
+
+      const projectPath = path.resolve(CONFIG.get("projectPath", `${process.cwd()}/`));
+      const _package_json_file = path.resolve(projectPath, "./package.json");
       CONFIG.set("qcobjectsnewapp_path", CONFIG.get("node_modules_path") + "/" + appTemplateName);
-
-      const _package_json_template_fname = path.resolve(CONFIG.get("qcobjectsnewapp_path", "qcobjectsnewapp"), "./package.json");
-
-      /*          if (!process.platform.toLowerCase().startsWith("win")){
-              _package_json_content = _package_json_content.replace(/(")/g, String.fromCharCode(92)+"\"");
-            }*/
-
-      const createAppCommand = "npm init -y";
-      const _package_json_file = path.resolve(CONFIG.get("projectPath"), "./package.json");
       logger.debug("_package_json_file: " + _package_json_file);
-      logger.debug(createAppCommand);
 
-      exec(createAppCommand, (err) => {
-        if (err) {
-          throw Error(err.message);
-          // eslint-disable-next-line no-unreachable
-          process.exit(1);
-          return;
+      (async () => {
+        logger.info(`[create] Generating "${appName}" in ${projectPath} from template ${appTemplateName}...`);
+
+        if (!fs.existsSync(_package_json_file)) {
+          const init = await runCommand("npm", ["init", "-y"], projectPath);
+          if (init.code !== 0) {
+            throw new Error(`npm init -y failed in ${projectPath}.`);
+          }
         }
 
-        exec(`npm i --save-dev --legacy-peer-deps ${appTemplateName}`, () => {
+        /* The template is fetched as a plain tarball: scaffolding only needs
+           its files, so its dependency tree is never resolved here. That keeps
+           `qcobjects create` working on a bare Node install (no git, no C
+           toolchain) and removes hundreds of unrelated packages from the path. */
+        const template = await acquireAppTemplate(appTemplateName, projectPath);
+        try {
+          const templatePackageJson = JSON.parse(fs.readFileSync(path.resolve(template.templateDir, "./package.json")).toString());
+          const appPackageJson = {
+            ...templatePackageJson,
+            name: appName,
+            version: "1.0.0",
+            repository: {}
+          };
+          fs.writeFileSync(_package_json_file, JSON.stringify(appPackageJson, null, 4));
+          logger.info("Good! App Templates was installed!");
 
-          (async () => {
-            const _package_json_template_file = await import(_package_json_template_fname);
-            _package_json_template_file.name = appName;
-            _package_json_template_file.version = "1.0.0";
-            _package_json_template_file.repository = {};
-            fs.writeFileSync(_package_json_file, JSON.stringify(_package_json_template_file, null, 4));
-            logger.info("Good! App Templates was installed!");
+          console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
+          await switchCommander.copyTemplate(template.templateDir, projectPath);
+        } finally {
+          template.cleanup();
+        }
 
-            console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
+        logger.info("Installing dependencies... this can take a few minutes.");
+        const install = await runCommand("npm", ["install", "--legacy-peer-deps"], projectPath);
+        if (install.code !== 0) {
+          const hints = explainInstallFailure(install.output);
+          const details = (hints.length > 0) ? (`\n${hints.map((hint: string) => `  - ${hint}`).join("\n")}`) : ("");
+          throw new Error(`Dependency installation failed (npm exited with ${install.code}). ` +
+            `The application files were generated in ${projectPath}, but its dependencies are not installed.${details}`);
+        }
 
-            const _template_path = findPackageNodePath(appTemplateName);
-            if (!_template_path) throw new Error("Template package must be installed before copyTemplate can run");
-            switchCommander.copyTemplate(path.resolve(_template_path, appTemplateName), path.resolve(CONFIG.get("projectPath"), "./"))
-              .then(() => {
+        logger.info("Good! Your application is done. You can play with QCObjects now!");
+        logger.info("I will create the SSL certificates now. It may take some time...");
 
-                exec("npm uninstall " + appTemplateName + " --save", err => {
-                  if (err) {
-                    throw Error(err.message);
-                    // eslint-disable-next-line no-unreachable
-                    process.exit(1);
-                    return;
-                  }
-                  exec("npm cache verify", () => {
-                    // non-fatal — cache verify failures are ignored
-                  });
+        const localCreateCert = path.resolve(projectPath, "node_modules", ".bin",
+          (process.platform.toLowerCase().startsWith("win")) ? ("qcobjects-createcert.cmd") : ("qcobjects-createcert"));
+        const createCertCommand = fs.existsSync(localCreateCert) ? (localCreateCert) : ("qcobjects-createcert");
+        const certificate = await runCommand(createCertCommand, [], projectPath, true);
+        if (certificate.code !== 0) {
+          logger.warn("Test certificates could not be generated. Run `npm run createcert` in the app directory to retry.");
+        } else {
+          logger.info("Test certificates generated");
+        }
 
-                  /*
-                  switchCommander.generateServiceWorker(appName)
-                  .then(()=>{
-                    execSync("npm install --save-dev qcobjects-cli ");
-                  });
-                  */
-                  execSync("npm install --save-dev --legacy-peer-deps qcobjects-cli ");
-                });
+        try {
+          const githubService = New(Service);
+          githubService.url = "https://raw.githubusercontent.com/QCObjects/QCObjects/main/.gitignore";
+          githubService.headers = {
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "qcobjects-cli"
+          };
+          githubService.done = () => { };
+          githubService.fail = () => { };
+          const loaded = await (serviceLoader(githubService) as Promise<any>);
+          if (loaded && loaded.service && typeof loaded.service.template === "string") {
+            fs.writeFileSync(path.resolve(projectPath, "./.gitignore"), loaded.service.template);
+            logger.debug("Fetched .gitignore from the QCObjects repository.");
+          }
+        } catch (e: any) {
+          logger.debug(`Could not fetch .gitignore from GitHub, skipping: ${e?.message ?? e}`);
+        }
 
-                exec("npm cache verify", () => {
-                  exec("npm i --legacy-peer-deps ", (err) => {
-                    if (err) {
-                      throw Error(err.message);
-                      // eslint-disable-next-line no-unreachable
-                      process.exit(1);
-                      return;
-                    }
-
-                  logger.info("Good! Your application is done. You can play with QCObjects now!");
-
-                  logger.info("I will create the SSL certificates now. It may take some time...");
-                  exec("qcobjects-createcert", () => {
-                    logger.info("Test certificates generated");
-
-                    const githubService = New(Service);
-                    githubService.url = "https://raw.githubusercontent.com/QCObjects/QCObjects/main/.gitignore";
-                    githubService.headers = {
-                      Accept: "application/vnd.github+json",
-                      "X-GitHub-Api-Version": "2022-11-28",
-                      "User-Agent": "qcobjects-cli"
-                    };
-                    githubService.done = () => { };
-                    githubService.fail = () => {
-                      logger.debug("Could not fetch .gitignore from GitHub, skipping.");
-                    };
-                    (serviceLoader(githubService) as Promise<any>)?.then(({ service }: { service: any }) => {
-                        fs.writeFileSync(path.resolve(CONFIG.get("projectPath"), "./.gitignore"), service.template);
-                        try {
-                          execSync("git init");
-                          logger.debug("Git initialized.");
-                        } catch (e) {
-                          logger.debug("Could not initialize git.");
-                        }
-                      });
-
-                  }).stdout?.on("data", function (data: any) {
-                    console.log(data);
-                  });
-
-                }).stdout?.on("data", function (data: any) {
-                  console.log(data);
-                });
-
-                });
-
-              })
-              .catch((e: any) => {
-                console.log(e);
-              });
-
-          })().catch(e => console.error(e));
-
-
-        }).stdout?.on("data", function (data: any) {
-          console.log(data);
-        });
-
-      }).stdout?.on("data", function () {
-        console.log("App generation started...");
+        try {
+          execSync("git init", { cwd: projectPath, stdio: "ignore" });
+          logger.debug("Git initialized.");
+        } catch (e: any) {
+          logger.debug("Could not initialize git.");
+        }
+      })().catch((e: any) => {
+        logger.error(`[create] ${e?.message ?? e}`);
+        process.exitCode = 1;
       });
 
     },
