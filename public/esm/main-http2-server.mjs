@@ -272,24 +272,22 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
       stream.session.altsvc('h2=":8000"', stream.id);
       stream.session.altsvc('https=":' + CONFIG.get("serverPortHTTPS") + '"', stream.id);
       stream.session.altsvc('http=":' + CONFIG.get("serverPortHTTP") + '"', stream.id);
-      const request2 = Object.assign(New(HTTP2ServerRequest), URL.parse(headers[":path"]));
+      const rawPath = typeof headers[":path"] === "string" && headers[":path"] ? headers[":path"] : "/";
+      const request2 = Object.assign(New(HTTP2ServerRequest), URL.parse(rawPath));
       request2.headers = headers;
       request2.flags = flags;
       http2ServerInstance.request = request2;
       http2ServerInstance.request.method = headers[":method"];
-      http2ServerInstance.request.path = headers[":path"];
-      const pathParts = http2ServerInstance.request.pathname.split("/");
-      if (pathParts.length > 0) {
-        if (http2ServerInstance.request.pathname.indexOf(".") < 0) {
-          http2ServerInstance.request.scriptname = CONFIG.get("documentRootFileIndex", "index.html");
-        } else {
-          http2ServerInstance.request.scriptname = pathParts[pathParts.length - 1];
-          http2ServerInstance.request.pathname = http2ServerInstance.request.pathname.substr(0, http2ServerInstance.request.pathname.lastIndexOf("/"));
+      http2ServerInstance.request.path = rawPath;
+      if (typeof request2.pathname === "string") {
+        if (request2.pathname.indexOf(".") < 0) {
+          request2.scriptname = CONFIG.get("documentRootFileIndex", "index.html");
         }
-      } else {
-        http2ServerInstance.request.scriptname = CONFIG.get("documentRootFileIndex", "index.html");
-        http2ServerInstance.request.pathname = "/";
+        if (!request2.scriptname && request2.pathname.indexOf(".") > 0) {
+          request2.scriptname = request2.pathname.split("/").reverse()[0] || CONFIG.get("documentRootFileIndex", "index.html");
+        }
       }
+      this.request.pathname = request2.pathname.substr(0, request2.pathname.lastIndexOf("/"));
       logger.debug(PipeLog.pipe(this.request));
       if (get("backendAvailable")) {
         logger.info("Backend Microservices Available...");

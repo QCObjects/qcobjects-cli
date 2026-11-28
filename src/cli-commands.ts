@@ -29,4 +29,5 @@ export * as publishStatic from "./cli-commands-publish-static";
 export * as buildTypescript from "./cli-commands-build-typescript";
 export * as buildEsbuild from "./cli-commands-build-esbuild";
 export * as buildFrontendService from "./cli-commands-build-frontend-service";
+export * as buildFrontendComponent from "./cli-commands-build-frontend-component";
 export * as lintCommand from "./cli-commands-lint";

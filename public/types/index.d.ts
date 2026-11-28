@@ -40,6 +40,35 @@ declare module "cli-commands-build-esbuild" {
         });
     }
 }
+declare module "cli-commands-build-frontend-component" {
+    import { InheritClass } from "qcobjects";
+    type FrontendComponentBuildOptions = {
+        assets?: string;
+        globalName?: string;
+        writeExports?: boolean;
+    };
+    export class CommandHandler extends InheritClass {
+        choiceOption: {
+            [x: string]: any;
+            build_frontend_component: (configFile: string, options?: FrontendComponentBuildOptions) => void | Promise<void>;
+        };
+        constructor({ switchCommander }: {
+            switchCommander: any;
+        });
+    }
+}
+declare module "cli-commands-build-frontend-service" {
+    import { InheritClass } from "qcobjects";
+    export class CommandHandler extends InheritClass {
+        choiceOption: {
+            [x: string]: any;
+            build_frontend_service: (configFile: string) => void;
+        };
+        constructor({ switchCommander }: {
+            switchCommander: any;
+        });
+    }
+}
 declare module "cli-commands-build-typescript" {
     import { InheritClass } from "qcobjects";
     export class CommandHandler extends InheritClass {
@@ -138,6 +167,8 @@ declare module "cli-commands" {
     export * as publishStatic from "cli-commands-publish-static";
     export * as buildTypescript from "cli-commands-build-typescript";
     export * as buildEsbuild from "cli-commands-build-esbuild";
+    export * as buildFrontendService from "cli-commands-build-frontend-service";
+    export * as buildFrontendComponent from "cli-commands-build-frontend-component";
     export * as lintCommand from "cli-commands-lint";
 }
 declare module "defaultsettings" {
