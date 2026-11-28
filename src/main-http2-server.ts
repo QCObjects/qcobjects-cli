@@ -313,11 +313,16 @@ export class HTTP2Server extends InheritClass {
       http2ServerInstance.request.method = headers[":method"];
       http2ServerInstance.request.path = rawPath;
 
-      if (request.pathname.indexOf(".") < 0) {
-        request.scriptname = CONFIG.get("documentRootFileIndex", "index.html");
-      } else {
-        request.scriptname = request.pathname.split("/").reverse()[0] || CONFIG.get("documentRootFileIndex", "index.html");
+      if (typeof request.pathname === "string") {
+        if (request.pathname.indexOf(".") < 0) {
+          request.scriptname = CONFIG.get("documentRootFileIndex", "index.html");
+        }
+        if (!request.scriptname && request.pathname.indexOf(".") > 0) {
+          request.scriptname = request.pathname.split("/").reverse()[0] || CONFIG.get("documentRootFileIndex", "index.html");
+        }
       }
+
+
       this.request.pathname = request.pathname.substr(0, request.pathname.lastIndexOf("/"));
 
       logger.debug(PipeLog.pipe(this.request));
