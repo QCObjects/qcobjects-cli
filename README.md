@@ -40,6 +40,52 @@ To start|stop|prestart the service:
 > service qcobjects restart
 ```
 
+## Building frontend packages for npm
+
+Third-party packages that ship browser code (frontend services and frontend components)
+need a build that produces an importable module for bundlers: CommonJS, ESM, a browser
+(IIFE) bundle and type declarations, with `qcobjects` left external.
+
+### `build:frontend-service <configFile>`
+
+Builds a QCObjects **frontend service package** — the shape used by packages such as
+`@qcobjects/qcobjects-service-github`.
+
+```shell
+> qcobjects build:frontend-service tsconfig.json
+```
+
+Alias: `build:fs`.
+
+### `build:frontend-component <configFile>`
+
+Builds a QCObjects **frontend component package** — the shape used by packages that ship
+UI components, controllers and their assets.
+
+```shell
+> qcobjects build:frontend-component tsconfig.json
+```
+
+Alias: `build:fc`.
+
+| Option | Description |
+|--------|-------------|
+| `-a, --assets <dir>` | Directory with static assets to copy into the package output (default: `<rootDir>/assets`) |
+| `-g, --global-name <name>` | Global name of the browser (IIFE) bundle (default: `QCObjectsComponent`) |
+| `-w, --write-exports` | Update the `package.json` `exports` map to point at the built entry points |
+
+Both commands:
+
+- compile TypeScript, then bundle with esbuild into `public/cjs/index.cjs`,
+  `public/esm/index.mjs` and `public/browser/index.js`
+- generate type declarations in `public/types/index.d.ts`
+- keep `qcobjects` (and every declared peer dependency) **external** — the package never
+  bundles the framework, the consuming app does
+- `build:frontend-component` additionally copies the assets directory into
+  `public/assets` and, with `--write-exports`, writes the `exports` map
+  (`types` / `import` / `require`) and removes a `browser` field pointing at the IIFE
+  global, which bundlers cannot import
+
 ## Synced Semantic Versioning
 
 Version management is handled through the `VERSION` file at the project root. Commands read from and write to this file, and can optionally sync changes to `package.json` and git.

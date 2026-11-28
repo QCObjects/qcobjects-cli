@@ -48,20 +48,21 @@ class FileDispatcher extends qcobjects_1.InheritClass {
             pathname,
             done
         });
-        var o = this;
-        scriptname = o.scriptname;
-        this.filename = scriptname;
-        pathname = (o.pathname !== "") ? (o.pathname + "/") : ("");
         var appTemplateInstance = this;
+        appTemplateInstance.scriptname = typeof scriptname === "string" && scriptname ? scriptname : qcobjects_1.CONFIG.get("documentRootFileIndex", "index.html");
+        appTemplateInstance.filename = appTemplateInstance.scriptname;
+        const safePathname = typeof pathname === "string" ? pathname : "";
+        appTemplateInstance.pathname = (safePathname !== "") ? (safePathname + "/") : ("");
         if (typeof appTemplateInstance.headers === "undefined") {
             appTemplateInstance.headers = {
                 ":status": 500,
                 "content-type": "text/html"
             };
         }
-        appTemplateInstance.done = o.done.bind(appTemplateInstance);
-        appTemplateInstance.templateURI = qcobjects_1.CONFIG.get("documentRoot") + pathname + scriptname;
-        appTemplateInstance.templateURI = appTemplateInstance.templateURI.replace("//", "/");
+        const docRoot = qcobjects_1.CONFIG.get("documentRoot") || path_1.default.join(process.cwd(), "public");
+        const resolvedURI = String(docRoot) + appTemplateInstance.pathname + appTemplateInstance.scriptname;
+        appTemplateInstance.templateURI = resolvedURI.replace(/\/\//g, "/");
+        appTemplateInstance.done = done.bind(appTemplateInstance);
         if (appTemplateInstance.isTemplate()) {
             fs_1.default.readFile(appTemplateInstance.templateURI, function (err, data) {
                 qcobjects_1.logger.debug("reading data from " + appTemplateInstance.templateURI);

@@ -2,6 +2,17 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.7.14
+
+	- New command: qcobjects build:frontend-component <configFile> (alias build:fc)
+	- Builds third-party frontend component packages: types + CJS + ESM + browser IIFE + assets
+	- Options: --assets <dir>, --global-name <name>, --write-exports
+	- Peer dependencies stay external: qcobjects and qcobjects-sdk are never bundled
+	- --write-exports writes the package.json exports map (types/import/require) and drops the
+	  "browser" IIFE field that bundlers cannot import
+	- Rebuilt public/ artifacts so the published package matches the current sources
+	  (HTTP/HTTP2/GAE scriptname-pathname guards, build:frontend-service command)
+
 ## v2.7.0
 
 	- fix: adapt to core 2.7.0 (global.get/set → get/set, ClassesList via global alias, vm sandbox → globalThis)
