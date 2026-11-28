@@ -260,28 +260,22 @@ class HTTP2Server extends qcobjects_1.InheritClass {
             stream.session.altsvc("h2=\":8000\"", stream.id);
             stream.session.altsvc("https=\":" + qcobjects_1.CONFIG.get("serverPortHTTPS") + "\"", stream.id);
             stream.session.altsvc("http=\":" + qcobjects_1.CONFIG.get("serverPortHTTP") + "\"", stream.id);
-            const request = Object.assign((0, qcobjects_1.New)(HTTP2ServerRequest), node_url_1.default.parse(headers[":path"]));
+            const rawPath = typeof headers[":path"] === "string" && headers[":path"] ? headers[":path"] : "/";
+            const request = Object.assign((0, qcobjects_1.New)(HTTP2ServerRequest), node_url_1.default.parse(rawPath));
             request.headers = headers;
             request.flags = flags;
             http2ServerInstance.request = request;
             http2ServerInstance.request.method = headers[":method"];
-            http2ServerInstance.request.path = headers[":path"];
-            // Fix pathname and scriptname initialization
-            const pathParts = http2ServerInstance.request.pathname.split("/");
-            if (pathParts.length > 0) {
-                if (http2ServerInstance.request.pathname.indexOf(".") < 0) {
-                    http2ServerInstance.request.scriptname = qcobjects_1.CONFIG.get("documentRootFileIndex", "index.html");
-                    // Keep the original pathname as is, no need to reassign
+            http2ServerInstance.request.path = rawPath;
+            if (typeof request.pathname === "string") {
+                if (request.pathname.indexOf(".") < 0) {
+                    request.scriptname = qcobjects_1.CONFIG.get("documentRootFileIndex", "index.html");
                 }
-                else {
-                    http2ServerInstance.request.scriptname = pathParts[pathParts.length - 1];
-                    http2ServerInstance.request.pathname = http2ServerInstance.request.pathname.substr(0, http2ServerInstance.request.pathname.lastIndexOf("/"));
+                if (!request.scriptname && request.pathname.indexOf(".") > 0) {
+                    request.scriptname = request.pathname.split("/").reverse()[0] || qcobjects_1.CONFIG.get("documentRootFileIndex", "index.html");
                 }
             }
-            else {
-                http2ServerInstance.request.scriptname = qcobjects_1.CONFIG.get("documentRootFileIndex", "index.html");
-                http2ServerInstance.request.pathname = "/";
-            }
+            this.request.pathname = request.pathname.substr(0, request.pathname.lastIndexOf("/"));
             qcobjects_1.logger.debug(common_pipelog_1.PipeLog.pipe(this.request));
             if ((0, qcobjects_1.get)("backendAvailable")) {
                 qcobjects_1.logger.info("Backend Microservices Available...");

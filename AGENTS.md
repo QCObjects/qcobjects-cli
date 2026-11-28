@@ -15,6 +15,8 @@ Node >=22, npm >=10.
 | Build CJS only (runs test first) | `npm run build:ts` |
 | Build types only | `npm run build:ts-types` |
 | Build ESM + browser IIFE | `npm run build:esbuild` |
+| Build frontend service package | `qcobjects build:frontend-service <configFile>` (alias `build:fs`) |
+| Build frontend component package | `qcobjects build:frontend-component <configFile>` (alias `build:fc`) |
 | Dev server | `npm start` (aliases `qcobjects-shell`) |
 
 ## Architecture

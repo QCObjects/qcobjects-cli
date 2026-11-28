@@ -115,11 +115,13 @@ class HTTPServer extends qcobjects_1.InheritClass {
             if (!res.destroyed) {
                 server.setTimeout(qcobjects_1.CONFIG.get("backendTimeout"), timeoutHandler);
             }
-            if (this.request.pathname.indexOf(".") < 0) {
-                this.request.scriptname = qcobjects_1.CONFIG.get("documentRootFileIndex");
-            }
-            else {
-                this.request.scriptname = this.request.pathname.split("/").reverse()[0];
+            if (typeof this.request.pathname === "string") {
+                if (this.request.pathname.indexOf(".") < 0) {
+                    this.request.scriptname = qcobjects_1.CONFIG.get("documentRootFileIndex", "index.html");
+                }
+                if (!this.request.scriptname && this.request.pathname.indexOf(".") > 0) {
+                    this.request.scriptname = this.request.pathname.split("/").reverse()[0] || qcobjects_1.CONFIG.get("documentRootFileIndex", "index.html");
+                }
             }
             this.request.pathname = this.request.pathname.substr(0, this.request.pathname.lastIndexOf("/"));
             qcobjects_1.logger.debug(common_pipelog_1.PipeLog.pipe(this.request));
