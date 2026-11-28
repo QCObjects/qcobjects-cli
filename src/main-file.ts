@@ -59,24 +59,21 @@ export class FileDispatcher extends InheritClass {
       done
     });
 
-    var o = this;
-
-    scriptname = typeof o.scriptname === "string" && o.scriptname ? o.scriptname : CONFIG.get("documentRootFileIndex", "index.html");
-    this.filename = scriptname;
-    const safePathname = typeof o.pathname === "string" ? o.pathname : "";
-    pathname = (safePathname !== "") ? (safePathname + "/") : ("");
-    var appTemplateInstance = this;
+    var appTemplateInstance = this as FileDispatcher;
+    appTemplateInstance.scriptname = typeof scriptname === "string" && scriptname ? scriptname : CONFIG.get("documentRootFileIndex", "index.html");
+    appTemplateInstance.filename = appTemplateInstance.scriptname;
+    const safePathname = typeof pathname === "string" ? pathname : "";
+    appTemplateInstance.pathname = (safePathname !== "") ? (safePathname + "/") : ("");
     if (typeof appTemplateInstance.headers === "undefined") {
       appTemplateInstance.headers = {
         ":status": 500,
         "content-type": "text/html"
       };
     }
-
-    appTemplateInstance.done = o.done.bind(appTemplateInstance);
     const docRoot = CONFIG.get("documentRoot") || path.join(process.cwd(), "public");
-    appTemplateInstance.templateURI = String(docRoot) + pathname + scriptname;
-    appTemplateInstance.templateURI = appTemplateInstance.templateURI.replace(/\/\//g, "/");
+    const resolvedURI = String(docRoot) + appTemplateInstance.pathname + appTemplateInstance.scriptname;
+    appTemplateInstance.templateURI = resolvedURI.replace(/\/\//g, "/");
+    appTemplateInstance.done = done.bind(appTemplateInstance);
 
     if (appTemplateInstance.isTemplate()) {
       fs.readFile(appTemplateInstance.templateURI, function (err: any, data: any) {
