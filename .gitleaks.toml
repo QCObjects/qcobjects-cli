@@ -1,0 +1,8 @@
+title = "qcobjects-cli gitleaks configuration"
+
+# Scan against the upstream gitleaks rule set. Do not add allowlist entries
+# without confirming the match is a genuine false positive: this repository is
+# published as an open-source package, so any real credential in history is
+# exposed to everyone.
+[extend]
+useDefault = true

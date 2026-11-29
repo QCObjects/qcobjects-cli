@@ -1,3 +1,11 @@
+// qcobjects: esm cjs compatibility
+import { fileURLToPath as __fileURLToPath } from "node:url";
+import { dirname as __pathDirname } from "node:path";
+import { createRequire as __createRequire } from "node:module";
+
+const __filename = __fileURLToPath(import.meta.url);
+const __dirname = __pathDirname(__filename);
+const require = __createRequire(import.meta.url);
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 import "qcobjects";

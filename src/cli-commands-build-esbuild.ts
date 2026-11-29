@@ -23,7 +23,7 @@
 import path from "node:path";
 import { readFileSync, writeFileSync } from "node:fs";
 import fs from "node:fs/promises";
-import glob from "glob";
+import { sync as globSync } from "glob";
 import esbuild, { BuildOptions, Format } from "esbuild";
 import alias from "esbuild-plugin-alias";
 import { Package, InheritClass, logger } from "qcobjects";
@@ -200,7 +200,7 @@ export class CommandHandler extends InheritClass {
           logger.info("[build:esbuild] Starting esbuild process...");
 
           // Get all TypeScript entry points
-          const entryPoints = glob.sync("src/**/*.ts");
+          const entryPoints = globSync("src/**/*.ts");
 
           // Copy templates
           await copyDir("./src/templates", "./build/templates", []);
@@ -243,7 +243,7 @@ export class CommandHandler extends InheritClass {
                 name: "transform-dynamic-imports",
                 setup(build: any) {
                   build.onEnd(() => {
-                    const files = glob.sync("public/cjs/**/*.cjs");
+                    const files = globSync("public/cjs/**/*.cjs");
                     for (const file of files) {
                       let content = readFileSync(file, "utf8");
                       content = content.replace(
@@ -282,7 +282,7 @@ export class CommandHandler extends InheritClass {
                 name: "transform-requires",
                 setup(build: any) {
                   build.onEnd(() => {
-                    const files = glob.sync("public/esm/**/*.mjs");
+                    const files = globSync("public/esm/**/*.mjs");
                     for (const file of files) {
                       let content = readFileSync(file, "utf8");
                       // Transform require statements to dynamic imports
