@@ -1,3 +1,6 @@
+// qcobjects: esm cjs compatibility
+
+const module = { exports: {} };
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 import fs from "node:fs";

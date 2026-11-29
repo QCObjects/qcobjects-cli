@@ -1,3 +1,7 @@
+// qcobjects: esm cjs compatibility
+import { createRequire as __createRequire } from "node:module";
+
+const require = __createRequire(import.meta.url);
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 import path from "node:path";
@@ -16,7 +20,7 @@ class CommandHandler extends InheritClass {
         try {
           logger.info(`[build:frontend-service] Building frontend service with config: ${configFile}...`);
           const configPath = path.resolve(process.cwd(), configFile);
-          import ts  from "typescript";
+          const ts = require("typescript");
           const parsedCommandLine = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
             ...ts.sys,
             onUnRecoverableConfigFileDiagnostic: /* @__PURE__ */ __name((diagnostic) => {
@@ -56,7 +60,7 @@ class CommandHandler extends InheritClass {
           }
           logger.info("[build:frontend-service] TypeScript compilation completed");
           logger.info("[build:frontend-service] Bundling with esbuild...");
-          import esbuild  from "esbuild";
+          const esbuild = require("esbuild");
           const entryPoint = parsedCommandLine.fileNames.find((f) => f.endsWith("index.ts")) || parsedCommandLine.fileNames[0];
           if (!entryPoint) {
             logger.warn("No entry point found in tsconfig");

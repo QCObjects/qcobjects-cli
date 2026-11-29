@@ -1,7 +1,7 @@
 const esbuild = require("esbuild");
 const alias = require("esbuild-plugin-alias");
 const path = require("node:path");
-const { readFileSync, writeFileSync } = require("node:fs");
+const { readFileSync, writeFileSync, existsSync, statSync } = require("node:fs");
 const fs = require("node:fs/promises");
 const glob = require("glob");
 
@@ -52,6 +52,88 @@ const addExtensions = (filePath, toExt, settings) => {
   }, content);
 
   writeFileSync(filePath, updatedContent, 'utf8');
+};
+
+// Node ESM has no CommonJS globals. The TypeScript sources are written against
+// the CommonJS runtime, so the emitted ESM needs a small compatibility layer:
+//   - `__dirname` / `__filename` are derived from import.meta.url,
+//   - `require` is backed by createRequire,
+//   - `module` is a minimal { exports } stub for the sandboxed shell.
+// A global is only shimmed when it is referenced as a free identifier. Object
+// literal keys (`__dirname: "./"`), property accesses (`sandbox.__filename`)
+// and member assignments (`global.module = ...`) are left alone.
+const ESM_CJS_GLOBALS = ["__dirname", "__filename", "require", "module", "exports"];
+
+const ESM_CJS_MARKER = "// qcobjects: esm cjs compatibility";
+
+const usesCjsGlobal = (content, name) =>
+  new RegExp(`(?<![.\\w$])${name}\\b(?!\\s*:)`).test(content);
+
+const addEsmCjsCompatibility = (content) => {
+  if (content.includes(ESM_CJS_MARKER)) return content;
+
+  const needed = ESM_CJS_GLOBALS.filter(name => usesCjsGlobal(content, name));
+  if (needed.length === 0) return content;
+
+  const needsPaths = needed.includes("__dirname") || needed.includes("__filename");
+  const preamble = [ESM_CJS_MARKER];
+
+  if (needsPaths) {
+    preamble.push('import { fileURLToPath as __fileURLToPath } from "node:url";');
+    preamble.push('import { dirname as __pathDirname } from "node:path";');
+  }
+  if (needed.includes("require")) {
+    preamble.push('import { createRequire as __createRequire } from "node:module";');
+  }
+  preamble.push("");
+  if (needsPaths) {
+    preamble.push("const __filename = __fileURLToPath(import.meta.url);");
+    preamble.push("const __dirname = __pathDirname(__filename);");
+  }
+  if (needed.includes("require")) {
+    preamble.push("const require = __createRequire(import.meta.url);");
+  }
+  if (needed.includes("module")) {
+    preamble.push("const module = { exports: {} };");
+  }
+  if (needed.includes("exports")) {
+    // The sources assign to `exports` (the CommonJS export object). In ESM the
+    // named exports are emitted separately, so a local binding is enough.
+    preamble.push("let exports = {};");
+  }
+  preamble.push("");
+
+  const preambleBlock = preamble.join("\n");
+  // A shebang is only valid on the very first line, keep it there.
+  const shebang = content.match(/^#![^\n]*\n/);
+  if (shebang) {
+    return shebang[0] + preambleBlock + content.slice(shebang[0].length);
+  }
+  return preambleBlock + content;
+};
+
+// Native Node ESM requires an explicit file extension on relative imports.
+// esbuild renames every emitted chunk to .mjs but leaves the import specifiers
+// untouched, so "./foo" would dangle at runtime. Rewrite relative specifiers to
+// the emitted ".mjs" file, resolving directory imports to their index.
+// Bare specifiers are left untouched: they are resolved by the package
+// resolver, and scoped packages such as "@scope/name" must not be rewritten.
+const addEsmRelativeExtensions = (filePath, content) => {
+  return content.replace(
+    /(\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.\.?\/[^'"]*)\2/g,
+    (match, prefix, quote, specifier) => {
+      if (/\.[a-zA-Z0-9]+$/.test(specifier)) return match;
+
+      const target = path.resolve(path.dirname(filePath), specifier);
+      if (existsSync(target) && statSync(target).isDirectory()) {
+        return `${prefix}${quote}${specifier.replace(/\/$/, '')}/index.mjs${quote}`;
+      }
+      if (existsSync(`${target}.mjs`)) {
+        return `${prefix}${quote}${specifier}.mjs${quote}`;
+      }
+      return match;
+    }
+  );
 };
 
 // Common build settings
@@ -109,9 +191,6 @@ const buildConfigs = {
           build.onEnd(() => {
             glob.sync('public/esm/**/*.mjs').forEach(file => {
               let content = readFileSync(file, 'utf8');
-              content = content
-                .replace(/const\s+{([^}]+)}\s*=\s*require\(['"]([^'"]+)['"]\)/g, 'import { $1 } from "$2"')
-                .replace(/const\s+([^=]+)\s*=\s*require\(['"]([^'"]+)['"]\)/g, 'import $1 from "$2"');
 
               // Convert await import(var) → JSON.parse(fs.readFileSync(var, "utf8"))
               // for variables referencing paths ending in .json/.jsonp/.md/.mdc/.text/.txt
@@ -134,7 +213,7 @@ const buildConfigs = {
                 content = content.replace(importRegex, 'JSON.parse(fs.readFileSync($1, "utf8"))');
               }
 
-              writeFileSync(file, content, 'utf8');
+              writeFileSync(file, addEsmRelativeExtensions(file, addEsmCjsCompatibility(content)), 'utf8');
             });
           });
         }

@@ -1,11 +1,11 @@
-import * as versionCommand from "./cli-commands-version";
-import * as jiraCommand from "./cli-commands-jira";
-import * as publishStatic from "./cli-commands-publish-static";
-import * as buildTypescript from "./cli-commands-build-typescript";
-import * as buildEsbuild from "./cli-commands-build-esbuild";
-import * as buildFrontendService from "./cli-commands-build-frontend-service";
-import * as buildFrontendComponent from "./cli-commands-build-frontend-component";
-import * as lintCommand from "./cli-commands-lint";
+import * as versionCommand from "./cli-commands-version.mjs";
+import * as jiraCommand from "./cli-commands-jira.mjs";
+import * as publishStatic from "./cli-commands-publish-static.mjs";
+import * as buildTypescript from "./cli-commands-build-typescript.mjs";
+import * as buildEsbuild from "./cli-commands-build-esbuild.mjs";
+import * as buildFrontendService from "./cli-commands-build-frontend-service.mjs";
+import * as buildFrontendComponent from "./cli-commands-build-frontend-component.mjs";
+import * as lintCommand from "./cli-commands-lint.mjs";
 export {
   buildEsbuild,
   buildFrontendComponent,

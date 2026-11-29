@@ -2,6 +2,25 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.7.15
+
+	- CI: replaced the placeholder lint/test steps with real jobs and added a
+	  gitleaks secret scan over the full history (.gitleaks.toml)
+	- Added SECURITY.md with the private vulnerability reporting process
+	- Removed the unused NPM_TOKEN repository secret; publishing stays on OIDC
+	- package.json "files": the published tarball no longer ships .github/,
+	  .cursor/, .opencode/, .pre-commit-config.yaml or .dockerignore
+	- Fixed the "import" condition of the exports map: it pointed at public/mjs/,
+	  a directory the build never emits. The 7 affected subpaths now resolve to
+	  public/esm/ and "./types/*" is a types-only condition
+	- Fixed the ESM build: relative imports now carry the .mjs extension, lazy
+	  require() calls are backed by createRequire instead of being rewritten as
+	  invalid nested imports, and __dirname/__filename/require/module/exports
+	  get a CommonJS compatibility preamble. import "qcobjects-cli" now works
+	  in native Node ESM.
+	- commander and glob are now imported through their named exports, which
+	  works in both the CommonJS and the ESM build
+
 ## v2.7.14
 
 	- New command: qcobjects build:frontend-component <configFile> (alias build:fc)
