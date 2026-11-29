@@ -28,7 +28,7 @@ exports.CommandHandler = void 0;
 const node_path_1 = __importDefault(require("node:path"));
 const node_fs_1 = require("node:fs");
 const promises_1 = __importDefault(require("node:fs/promises"));
-const glob_1 = __importDefault(require("glob"));
+const glob_1 = require("glob");
 const esbuild_1 = __importDefault(require("esbuild"));
 const esbuild_plugin_alias_1 = __importDefault(require("esbuild-plugin-alias"));
 const qcobjects_1 = require("qcobjects");
@@ -184,7 +184,7 @@ class CommandHandler extends qcobjects_1.InheritClass {
                 try {
                     qcobjects_1.logger.info("[build:esbuild] Starting esbuild process...");
                     // Get all TypeScript entry points
-                    const entryPoints = glob_1.default.sync("src/**/*.ts");
+                    const entryPoints = (0, glob_1.sync)("src/**/*.ts");
                     // Copy templates
                     await copyDir("./src/templates", "./build/templates", []);
                     await copyDir("./src/templates", "./public/cjs/templates", []);
@@ -224,7 +224,7 @@ class CommandHandler extends qcobjects_1.InheritClass {
                                 name: "transform-dynamic-imports",
                                 setup(build) {
                                     build.onEnd(() => {
-                                        const files = glob_1.default.sync("public/cjs/**/*.cjs");
+                                        const files = (0, glob_1.sync)("public/cjs/**/*.cjs");
                                         for (const file of files) {
                                             let content = (0, node_fs_1.readFileSync)(file, "utf8");
                                             content = content.replace(/await\s+import\(['"]([^'"]+)['"]\)/g, "__toESM(require(\"$1\"), true)");
@@ -259,7 +259,7 @@ class CommandHandler extends qcobjects_1.InheritClass {
                                 name: "transform-requires",
                                 setup(build) {
                                     build.onEnd(() => {
-                                        const files = glob_1.default.sync("public/esm/**/*.mjs");
+                                        const files = (0, glob_1.sync)("public/esm/**/*.mjs");
                                         for (const file of files) {
                                             let content = (0, node_fs_1.readFileSync)(file, "utf8");
                                             // Transform require statements to dynamic imports

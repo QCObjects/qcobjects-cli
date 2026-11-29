@@ -34,7 +34,7 @@ import fs from "node:fs";
 import os from "node:os";
 import zlib from "node:zlib";
 import { exec, execSync, spawn } from "node:child_process";
-import commander from "commander";
+import { program as commander } from "commander";
 
 const templatePwaPath = path.resolve(__dirname, "./templates/pwa/") + "/";
 
