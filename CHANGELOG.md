@@ -2,6 +2,16 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.7.17
+
+	- The browser bundle (public/browser) is now generated from the sources by
+	  build-esbuild-esm.js and cleaned before every build, so it can no longer
+	  drift away from src/. It was last regenerated in an old commit and was
+	  not produced by any npm script
+	- Removed build-esbuild.js: it was unreferenced by every npm script, it
+	  duplicated the build configuration, and its require-to-import transform
+	  produced broken ESM output. It shipped in the npm tarball
+
 ## v2.7.16
 
 	- Fix the CodeQL alerts raised once the repository became public:
