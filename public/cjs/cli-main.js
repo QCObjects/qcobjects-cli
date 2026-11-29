@@ -71,7 +71,7 @@ const node_fs_1 = __importDefault(require("node:fs"));
 const node_os_1 = __importDefault(require("node:os"));
 const node_zlib_1 = __importDefault(require("node:zlib"));
 const node_child_process_1 = require("node:child_process");
-const commander_1 = __importDefault(require("commander"));
+const commander_1 = require("commander");
 const templatePwaPath = node_path_1.default.resolve(__dirname, "./templates/pwa/") + "/";
 /* Runs a command without a shell and collects its output. Never rejects: the
    caller inspects `code` so that a failure can be reported with the real
@@ -367,7 +367,7 @@ class SwitchCommander extends qcobjects_1.InheritClass {
     program;
     constructor() {
         super();
-        this.program = commander_1.default;
+        this.program = commander_1.program;
     }
     async shellCommands(_shell_commands) {
         const results = [];

@@ -8,19 +8,46 @@ on:
 
 jobs:
   lint:
+    name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      # TODO: Add setup step for your language/runtime
-      # TODO: Add lint step (e.g., ruff check .)
-      - name: Lint (placeholder)
-        run: echo "Replace with your linter command"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm i --legacy-peer-deps
+      - name: Lint
+        run: npm run lint
 
   test:
+    name: Test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      # TODO: Add setup step for your language/runtime
-      # TODO: Add test step (e.g., pytest -v)
-      - name: Test (placeholder)
-        run: echo "Replace with your test command"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm i --legacy-peer-deps
+      - name: Test
+        run: npm run test:jasmine
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # gitleaks scans the full history, not just the checked-out commit.
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          GITLEAKS_VERSION=8.30.1
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+      - name: Scan repository history
+        run: gitleaks detect --source . --redact --verbose
