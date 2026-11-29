@@ -15,7 +15,9 @@
       "import": "./public/esm/index.mjs",
       "default": "./public/cjs/index.js"
     },
-    "./types/*": "./types/*",
+    "./types/*": {
+      "types": "./public/types/*.d.ts"
+    },
     "./package.json": "./package.json",
     "./tsconfig.json": "./tsconfig.json",
     "./tsconfig.d.json": "./tsconfig.d.json",
@@ -36,31 +38,31 @@
     },
     "./qcobjects-cli": {
       "require": "./public/cjs/qcobjects-cli.js",
-      "import": "./public/mjs/qcobjects-cli.mjs"
+      "import": "./public/esm/qcobjects-cli.mjs"
     },
     "./qcobjects-createcert": {
       "require": "./public/cjs/qcobjects-createcert.js",
-      "import": "./public/mjs/qcobjects-createcert.mjs"
+      "import": "./public/esm/qcobjects-createcert.mjs"
     },
     "./createcert": {
       "require": "./public/cjs/qcobjects-createcert.js",
-      "import": "./public/mjs/qcobjects-createcert.mjs"
+      "import": "./public/esm/qcobjects-createcert.mjs"
     },
     "./qcobjects-gae-http-server": {
       "require": "./public/cjs/qcobjects-gae-http-server.js",
-      "import": "./public/mjs/qcobjects-gae-http-server.mjs"
+      "import": "./public/esm/qcobjects-gae-http-server.mjs"
     },
     "./qcobjects-http-server": {
       "require": "./public/cjs/qcobjects-http-server.js",
-      "import": "./public/mjs/qcobjects-http-server.mjs"
+      "import": "./public/esm/qcobjects-http-server.mjs"
     },
     "./qcobjects-http2-server": {
       "require": "./public/cjs/qcobjects-http2-server.js",
-      "import": "./public/mjs/qcobjects-http2-server.mjs"
+      "import": "./public/esm/qcobjects-http2-server.mjs"
     },
     "./qcobjects-shell": {
       "require": "./public/cjs/qcobjects-shell.js",
-      "import": "./public/mjs/qcobjects-shell.mjs"
+      "import": "./public/esm/qcobjects-shell.mjs"
     },
     "./defaultsettings": {
       "require": "./public/cjs/defaultsettings.js",
@@ -75,6 +77,28 @@
       "import": "./public/esm/cli-commands.mjs"
     }
   },
+  "files": [
+    "public/",
+    "src/",
+    "spec/",
+    "docs/",
+    "mod.ts",
+    "deno.json",
+    "build-esbuild-esm.js",
+    "build-esbuild.js",
+    "transpile.js",
+    "tsconfig.json",
+    "tsconfig.d.json",
+    "tsconfig.jasmine.json",
+    "eslint.config.mjs",
+    "generatekeys.sh",
+    "VERSION",
+    "README.md",
+    "LICENSE.txt",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "AGENTS.md"
+  ],
   "license": "MIT",
   "scripts": {
     "build": "npm run build:ts-types && npm run build:ts && npm run build:esbuild",

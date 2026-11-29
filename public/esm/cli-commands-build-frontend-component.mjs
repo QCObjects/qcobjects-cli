@@ -1,3 +1,8 @@
+// qcobjects: esm cjs compatibility
+import { createRequire as __createRequire } from "node:module";
+
+const require = __createRequire(import.meta.url);
+let exports = {};
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 import path from "node:path";
@@ -50,7 +55,7 @@ class CommandHandler extends InheritClass {
           const packageRoot = process.cwd();
           logger.info(`[build:frontend-component] Building frontend component package with config: ${configFile}...`);
           const configPath = path.resolve(packageRoot, configFile);
-          import ts  from "typescript";
+          const ts = require("typescript");
           const parsedCommandLine = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
             ...ts.sys,
             onUnRecoverableConfigFileDiagnostic: /* @__PURE__ */ __name((diagnostic) => {
@@ -97,7 +102,7 @@ class CommandHandler extends InheritClass {
           }
           logger.info("[build:frontend-component] TypeScript compilation completed");
           logger.info("[build:frontend-component] Bundling with esbuild...");
-          import esbuild  from "esbuild";
+          const esbuild = require("esbuild");
           const baseSettings = {
             entryPoints: [entryPoint],
             bundle: true,

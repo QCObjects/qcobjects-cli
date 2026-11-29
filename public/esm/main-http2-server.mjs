@@ -1,3 +1,9 @@
+// qcobjects: esm cjs compatibility
+import { fileURLToPath as __fileURLToPath } from "node:url";
+import { dirname as __pathDirname } from "node:path";
+
+const __filename = __fileURLToPath(import.meta.url);
+const __dirname = __pathDirname(__filename);
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 import { findPackageNodePath, Import, Package, InheritClass, CONFIG, logger, New, get, ClassFactory } from "qcobjects";
@@ -8,8 +14,8 @@ import fs from "node:fs";
 import os from "node:os";
 import URL from "node:url";
 import http from "node:http";
-import { FileDispatcher } from "./main-file";
-import { PipeLog } from "./common-pipelog";
+import { FileDispatcher } from "./main-file.mjs";
+import { PipeLog } from "./common-pipelog.mjs";
 const absolutePath = path.resolve(__dirname, "./");
 const ImportMicroservice = /* @__PURE__ */ __name(function(microservicePackage) {
   let _ret_;

@@ -1,9 +1,15 @@
 #!/usr/bin/env node
+// qcobjects: esm cjs compatibility
+import { fileURLToPath as __fileURLToPath } from "node:url";
+import { dirname as __pathDirname } from "node:path";
+
+const __filename = __fileURLToPath(import.meta.url);
+const __dirname = __pathDirname(__filename);
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-import "./defaultsettings";
-import { HTTPServer } from "./main-http-server";
-import { HTTP2Server } from "./main-http2-server";
+import "./defaultsettings.mjs";
+import { HTTPServer } from "./main-http-server.mjs";
+import { HTTP2Server } from "./main-http2-server.mjs";
 import { CONFIG, InheritClass, New, logger } from "qcobjects";
 (async () => {
   "use strict";

@@ -1,4 +1,14 @@
 #!/usr/bin/env node
+// qcobjects: esm cjs compatibility
+import { fileURLToPath as __fileURLToPath } from "node:url";
+import { dirname as __pathDirname } from "node:path";
+import { createRequire as __createRequire } from "node:module";
+
+const __filename = __fileURLToPath(import.meta.url);
+const __dirname = __pathDirname(__filename);
+const require = __createRequire(import.meta.url);
+const module = { exports: {} };
+let exports = {};
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
@@ -12,7 +22,7 @@ var __commonJS = (cb, mod) => function __require() {
 import path from "path";
 import vm from "vm";
 import { InheritClass } from "qcobjects";
-import { __get_version_string__ } from "./defaultsettings";
+import { __get_version_string__ } from "./defaultsettings.mjs";
 import readline from "readline";
 var require_qcobjects_shell = __commonJS({
   "src/qcobjects-shell.ts"(exports, module) {
