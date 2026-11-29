@@ -2,6 +2,17 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.7.16
+
+	- Fix the CodeQL alerts raised once the repository became public:
+	  - js/regex-injection: the --dir-prefix value was interpolated into a
+	    RegExp without escaping, so a prefix with metacharacters matched
+	    unintended paths
+	  - js/useless-regexp-character-escape: dropped redundant backslash escapes
+	    in the route pattern replacement, the emitted pattern is unchanged
+	  - js/incomplete-sanitization: version strings now strip every newline
+	    instead of only the first one
+
 ## v2.7.15
 
 	- CI: replaced the placeholder lint/test steps with real jobs and added a
