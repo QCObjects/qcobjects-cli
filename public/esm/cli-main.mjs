@@ -387,7 +387,8 @@ ${hints.map((hint) => `  - ${hint}`).join("\n")}` : "";
     return new Promise(() => {
       var filelist = ["/"].concat(this.fileListRecursive(`${dirPrefix}`));
       if (typeof dirPrefix !== "undefined" && dirPrefix !== "./" && dirPrefix !== ".") {
-        filelist = filelist.map((f) => f.replace(new RegExp(`${dirPrefix}/`), ""));
+        const escapedDirPrefix = dirPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        filelist = filelist.map((f) => f.replace(new RegExp(`${escapedDirPrefix}/`), ""));
       }
       filelist = filelist.filter(function(fl) {
         return fl !== "sw.js" && !fl.startsWith("node_modules/");
