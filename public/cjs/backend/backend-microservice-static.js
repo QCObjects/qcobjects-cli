@@ -143,7 +143,7 @@ const absolutePath = node_path_1.default.resolve(__dirname, "./");
                     qcobjects_1.logger.info("I'm going to deliver a static path...");
                     if (redirect_to) {
                         const request_path = microservice.request.path;
-                        const re = (new RegExp(microservice.route.path.replace(/{(.*?)}/g, "\(\?\<$1\>\.\*\)"), "g"));
+                        const re = (new RegExp(microservice.route.path.replace(/{(.*?)}/g, "(?<$1>.*)"), "g"));
                         microservice.fileName = request_path.replace(re, microservice.route.redirect_to);
                         try {
                             resolve();

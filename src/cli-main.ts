@@ -456,7 +456,10 @@ export class SwitchCommander extends InheritClass {
     return new Promise(() => {
       var filelist = ["/"].concat(this.fileListRecursive(`${dirPrefix}`));
       if (typeof dirPrefix !== "undefined" && dirPrefix !== "./" && dirPrefix !== ".") {
-        filelist = filelist.map(f => f.replace(new RegExp(`${dirPrefix}/`), ""));
+        // dirPrefix comes from the command line, so it must be escaped before
+        // being used as a regular expression pattern.
+        const escapedDirPrefix = dirPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        filelist = filelist.map(f => f.replace(new RegExp(`${escapedDirPrefix}/`), ""));
       }
       filelist = filelist.filter(function (fl) { return fl !== "sw.js" && (!fl.startsWith("node_modules/")); });
       filelist = filelist.filter(fname => !fname.endsWith(".pem"));
