@@ -35,7 +35,7 @@ var global = (() => {
   var import_node_path = __toESM(require("node:path"));
   var import_node_fs = require("node:fs");
   var import_promises = __toESM(require("node:fs/promises"));
-  var import_glob = __toESM(require("glob"));
+  var import_glob = require("glob");
   var import_esbuild = __toESM(require("esbuild"));
   var import_esbuild_plugin_alias = __toESM(require("esbuild-plugin-alias"));
   var import_qcobjects = require("qcobjects");
@@ -180,7 +180,7 @@ var global = (() => {
         async build_esbuild() {
           try {
             import_qcobjects.logger.info("[build:esbuild] Starting esbuild process...");
-            const entryPoints = import_glob.default.sync("src/**/*.ts");
+            const entryPoints = (0, import_glob.sync)("src/**/*.ts");
             await copyDir("./src/templates", "./build/templates", []);
             await copyDir("./src/templates", "./public/cjs/templates", []);
             await copyDir("./src/templates", "./public/esm/templates", []);
@@ -219,7 +219,7 @@ var global = (() => {
                   name: "transform-dynamic-imports",
                   setup(build) {
                     build.onEnd(() => {
-                      const files = import_glob.default.sync("public/cjs/**/*.cjs");
+                      const files = (0, import_glob.sync)("public/cjs/**/*.cjs");
                       for (const file of files) {
                         let content = (0, import_node_fs.readFileSync)(file, "utf8");
                         content = content.replace(
@@ -257,7 +257,7 @@ var global = (() => {
                   name: "transform-requires",
                   setup(build) {
                     build.onEnd(() => {
-                      const files = import_glob.default.sync("public/esm/**/*.mjs");
+                      const files = (0, import_glob.sync)("public/esm/**/*.mjs");
                       for (const file of files) {
                         let content = (0, import_node_fs.readFileSync)(file, "utf8");
                         content = content.replace(

@@ -139,10 +139,13 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
         if (!res.destroyed) {
           server.setTimeout(import_qcobjects.CONFIG.get("backendTimeout"), timeoutHandler);
         }
-        if (this.request.pathname.indexOf(".") < 0) {
-          this.request.scriptname = import_qcobjects.CONFIG.get("documentRootFileIndex");
-        } else {
-          this.request.scriptname = this.request.pathname.split("/").reverse()[0];
+        if (typeof this.request.pathname === "string") {
+          if (this.request.pathname.indexOf(".") < 0) {
+            this.request.scriptname = import_qcobjects.CONFIG.get("documentRootFileIndex", "index.html");
+          }
+          if (!this.request.scriptname && this.request.pathname.indexOf(".") > 0) {
+            this.request.scriptname = this.request.pathname.split("/").reverse()[0] || import_qcobjects.CONFIG.get("documentRootFileIndex", "index.html");
+          }
         }
         this.request.pathname = this.request.pathname.substr(0, this.request.pathname.lastIndexOf("/"));
         import_qcobjects.logger.debug(import_common_pipelog.PipeLog.pipe(this.request));

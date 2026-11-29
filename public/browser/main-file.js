@@ -68,20 +68,21 @@ var global = (() => {
         pathname,
         done
       });
-      var o = this;
-      scriptname = o.scriptname;
-      this.filename = scriptname;
-      pathname = o.pathname !== "" ? o.pathname + "/" : "";
       var appTemplateInstance = this;
+      appTemplateInstance.scriptname = typeof scriptname === "string" && scriptname ? scriptname : import_qcobjects.CONFIG.get("documentRootFileIndex", "index.html");
+      appTemplateInstance.filename = appTemplateInstance.scriptname;
+      const safePathname = typeof pathname === "string" ? pathname : "";
+      appTemplateInstance.pathname = safePathname !== "" ? safePathname + "/" : "";
       if (typeof appTemplateInstance.headers === "undefined") {
         appTemplateInstance.headers = {
           ":status": 500,
           "content-type": "text/html"
         };
       }
-      appTemplateInstance.done = o.done.bind(appTemplateInstance);
-      appTemplateInstance.templateURI = import_qcobjects.CONFIG.get("documentRoot") + pathname + scriptname;
-      appTemplateInstance.templateURI = appTemplateInstance.templateURI.replace("//", "/");
+      const docRoot = import_qcobjects.CONFIG.get("documentRoot") || import_path.default.join(process.cwd(), "public");
+      const resolvedURI = String(docRoot) + appTemplateInstance.pathname + appTemplateInstance.scriptname;
+      appTemplateInstance.templateURI = resolvedURI.replace(/\/\//g, "/");
+      appTemplateInstance.done = done.bind(appTemplateInstance);
       if (appTemplateInstance.isTemplate()) {
         import_fs.default.readFile(appTemplateInstance.templateURI, function(err, data) {
           import_qcobjects.logger.debug("reading data from " + appTemplateInstance.templateURI);

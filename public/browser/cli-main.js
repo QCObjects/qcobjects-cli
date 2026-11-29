@@ -46,9 +46,164 @@ var global = (() => {
   var import_defaultsettings = require("./defaultsettings");
   var import_node_path = __toESM(require("node:path"));
   var import_node_fs = __toESM(require("node:fs"));
+  var import_node_os = __toESM(require("node:os"));
+  var import_node_zlib = __toESM(require("node:zlib"));
   var import_node_child_process = require("node:child_process");
-  var import_commander = __toESM(require("commander"));
+  var import_commander = require("commander");
   const templatePwaPath = import_node_path.default.resolve(__dirname, "./templates/pwa/") + "/";
+  const runCommand = /* @__PURE__ */ __name(function(command, args, cwd, quiet = false) {
+    return new Promise((resolve) => {
+      const isWindows = process.platform.toLowerCase().startsWith("win");
+      let stdout = "";
+      let stderr = "";
+      let settled = false;
+      const settle = /* @__PURE__ */ __name((result) => {
+        if (!settled) {
+          settled = true;
+          resolve(result);
+        }
+      }, "settle");
+      const child = (0, import_node_child_process.spawn)(command, args, { cwd, shell: isWindows });
+      child.stdout?.on("data", (data) => {
+        stdout += data.toString();
+        if (!quiet) {
+          process.stdout.write(data);
+        }
+      });
+      child.stderr?.on("data", (data) => {
+        stderr += data.toString();
+        if (!quiet) {
+          process.stderr.write(data);
+        }
+      });
+      child.on("error", (e) => {
+        settle({ code: 127, stdout, stderr: `${stderr}${e.message}`, output: `${stdout}
+${stderr}
+${e.message}` });
+      });
+      child.on("close", (code) => {
+        settle({ code: code ?? 0, stdout, stderr, output: `${stdout}
+${stderr}` });
+      });
+    });
+  }, "runCommand");
+  const explainInstallFailure = /* @__PURE__ */ __name(function(output) {
+    const hints = [];
+    const text = output.toLowerCase();
+    if (/spawn git enoent|spawn git eexist|not found: git|'git' is not recognized/.test(text)) {
+      hints.push("git is required to resolve a git-hosted dependency of this template. Install it (Alpine: `apk add git`) and run the install again.");
+    }
+    if (/gyp err!|node-gyp|prebuild-install|g\+\+|make: \*|python3?" is not in (path|found)|not found: python/.test(text)) {
+      hints.push("The sqlite3 native module (pulled in by qcobjects-admin) has no prebuilt binary for this platform, so a C toolchain is required: install python3, make and g++ (Alpine: `apk add python3 make g++`), then run `npm install --legacy-peer-deps` in the app directory.");
+    }
+    if (/etimedout|enotfound|econnrefused|network|registry/.test(text)) {
+      hints.push("The npm registry could not be reached. Check network access to the configured registry.");
+    }
+    return hints;
+  }, "explainInstallFailure");
+  const unpackTarball = /* @__PURE__ */ __name(function(tarballPath, destDir) {
+    const archive = import_node_zlib.default.gunzipSync(import_node_fs.default.readFileSync(tarballPath));
+    const destinationRoot = import_node_path.default.resolve(destDir);
+    import_node_fs.default.mkdirSync(destinationRoot, { recursive: true });
+    let offset = 0;
+    let paxPath = null;
+    let longPath = null;
+    const readString = /* @__PURE__ */ __name((header, start, length) => {
+      const field = header.subarray(start, start + length);
+      const end = field.indexOf(0);
+      return (end === -1 ? field : field.subarray(0, end)).toString("utf8");
+    }, "readString");
+    const safeTarget = /* @__PURE__ */ __name((entryName) => {
+      const target = import_node_path.default.resolve(destinationRoot, entryName);
+      if (target !== destinationRoot && !target.startsWith(destinationRoot + import_node_path.default.sep)) {
+        throw new Error(`Refusing to extract "${entryName}": path escapes the destination directory`);
+      }
+      return target;
+    }, "safeTarget");
+    while (offset + 512 <= archive.length) {
+      const header = archive.subarray(offset, offset + 512);
+      if (header.every((byte) => byte === 0)) {
+        break;
+      }
+      const typeflag = String.fromCharCode(header[156]);
+      const size = parseInt(readString(header, 124, 12).trim() || "0", 8) || 0;
+      const mode = parseInt(readString(header, 100, 8).trim() || "0", 8) || 0;
+      const dataStart = offset + 512;
+      const data = archive.subarray(dataStart, dataStart + size);
+      offset = dataStart + Math.ceil(size / 512) * 512;
+      if (typeflag === "x") {
+        const match = /(?:^|\n)\d+ path=([^\n]+)/.exec(data.toString("utf8"));
+        paxPath = match && typeof match[1] === "string" ? match[1] : null;
+        continue;
+      }
+      if (typeflag === "L") {
+        longPath = data.toString("utf8").replace(/\0.*$/, "");
+        continue;
+      }
+      if (typeflag === "g") {
+        continue;
+      }
+      const prefix = readString(header, 345, 155);
+      const name = readString(header, 0, 100);
+      const entryName = paxPath !== null ? paxPath : longPath !== null ? longPath : prefix !== "" ? `${prefix}/${name}` : name;
+      paxPath = null;
+      longPath = null;
+      if (typeflag === "5") {
+        import_node_fs.default.mkdirSync(safeTarget(entryName), { recursive: true });
+      } else if (typeflag === "0" || typeflag === "\0" || typeflag === "") {
+        const target = safeTarget(entryName);
+        import_node_fs.default.mkdirSync(import_node_path.default.dirname(target), { recursive: true });
+        import_node_fs.default.writeFileSync(target, data);
+        if ((mode & 73) !== 0) {
+          import_node_fs.default.chmodSync(target, mode & 511);
+        }
+      }
+    }
+  }, "unpackTarball");
+  const acquireAppTemplate = /* @__PURE__ */ __name(async function(appTemplateName, projectPath) {
+    const installedPath = (0, import_qcobjects2.findPackageNodePath)(appTemplateName);
+    if (installedPath) {
+      const localDir = import_node_path.default.resolve(installedPath, appTemplateName);
+      if (import_node_fs.default.existsSync(import_node_path.default.resolve(localDir, "package.json"))) {
+        import_qcobjects2.logger.debug(`[create] Using template already installed at ${localDir}`);
+        return { templateDir: localDir, cleanup: /* @__PURE__ */ __name(() => void 0, "cleanup") };
+      }
+    }
+    const workDir = import_node_fs.default.mkdtempSync(import_node_path.default.join(import_node_os.default.tmpdir(), "qcobjects-create-"));
+    const cleanup = /* @__PURE__ */ __name(() => {
+      try {
+        import_node_fs.default.rmSync(workDir, { recursive: true, force: true });
+      } catch (e) {
+        import_qcobjects2.logger.debug(`[create] Could not remove temporary directory ${workDir}: ${e}`);
+      }
+    }, "cleanup");
+    try {
+      import_qcobjects2.logger.info(`[create] Downloading template package ${appTemplateName}...`);
+      const pack = await runCommand("npm", ["pack", appTemplateName, "--silent"], workDir);
+      if (pack.code !== 0) {
+        throw new Error(`Could not download template package "${appTemplateName}" (npm pack exited with ${pack.code}).`);
+      }
+      const tarballs = import_node_fs.default.readdirSync(workDir).filter((f) => f.toLowerCase().endsWith(".tgz"));
+      if (tarballs.length !== 1) {
+        throw new Error(`Could not download template package "${appTemplateName}": expected one tarball, found ${tarballs.length}.`);
+      }
+      const unpackDir = import_node_path.default.resolve(workDir, "unpacked");
+      unpackTarball(import_node_path.default.resolve(workDir, tarballs[0]), unpackDir);
+      const packRoot = import_node_path.default.resolve(unpackDir, "package");
+      const templateDir = import_node_fs.default.existsSync(import_node_path.default.resolve(packRoot, "package.json")) ? packRoot : unpackDir;
+      if (!import_node_fs.default.existsSync(import_node_path.default.resolve(templateDir, "package.json"))) {
+        throw new Error(`Template package "${appTemplateName}" does not contain a package.json.`);
+      }
+      import_qcobjects2.logger.debug(`[create] Template ${appTemplateName} unpacked at ${templateDir}`);
+      return { templateDir, cleanup };
+    } catch (e) {
+      cleanup();
+      if (e?.message && /^Could not|^Template|^Refusing/.test(e.message)) {
+        throw e;
+      }
+      throw new Error(`Could not prepare template package "${appTemplateName}" in ${projectPath}: ${e?.message ?? e}`);
+    }
+  }, "acquireAppTemplate");
   const getPluginCommandsList = /* @__PURE__ */ __name(() => {
     return import_qcobjects2.global.ClassesList?.filter((c) => c.packageName.startsWith("com.qcobjects.cli.commands.")).filter((p) => p.classFactory.name.endsWith("CommandHandler"));
   }, "getPluginCommandsList");
@@ -66,7 +221,6 @@ var global = (() => {
         });
       }, "generateSw"),
       create: /* @__PURE__ */ __name((_appName, options) => {
-        const version = (0, import_defaultsettings.__get_version__)();
         const switchCommander = this;
         const appName = typeof _appName === "undefined" || _appName === true ? "MyAppName" : _appName;
         let appTemplateName;
@@ -81,88 +235,86 @@ var global = (() => {
         } else {
           appTemplateName = "qcobjectsnewapp";
         }
+        const projectPath = import_node_path.default.resolve(import_qcobjects2.CONFIG.get("projectPath", `${process.cwd()}/`));
+        const _package_json_file = import_node_path.default.resolve(projectPath, "./package.json");
         import_qcobjects2.CONFIG.set("qcobjectsnewapp_path", import_qcobjects2.CONFIG.get("node_modules_path") + "/" + appTemplateName);
-        const _package_json_template_fname = import_node_path.default.resolve(import_qcobjects2.CONFIG.get("qcobjectsnewapp_path", "qcobjectsnewapp"), "./package.json");
-        const createAppCommand = "npm init -y";
-        const _package_json_file = import_node_path.default.resolve(import_qcobjects2.CONFIG.get("projectPath"), "./package.json");
         import_qcobjects2.logger.debug("_package_json_file: " + _package_json_file);
-        import_qcobjects2.logger.debug(createAppCommand);
-        (0, import_node_child_process.exec)(createAppCommand, (err) => {
-          if (err) {
-            throw Error(err.message);
-            process.exit(1);
-            return;
+        (async () => {
+          import_qcobjects2.logger.info(`[create] Generating "${appName}" in ${projectPath} from template ${appTemplateName}...`);
+          if (!import_node_fs.default.existsSync(_package_json_file)) {
+            const init = await runCommand("npm", ["init", "-y"], projectPath);
+            if (init.code !== 0) {
+              throw new Error(`npm init -y failed in ${projectPath}.`);
+            }
           }
-          (0, import_node_child_process.exec)(`npm i --save-dev --legacy-peer-deps ${appTemplateName}`, () => {
-            (async () => {
-              const _package_json_template_file = await import(_package_json_template_fname);
-              _package_json_template_file.name = appName;
-              _package_json_template_file.version = "1.0.0";
-              _package_json_template_file.repository = {};
-              import_node_fs.default.writeFileSync(_package_json_file, JSON.stringify(_package_json_template_file, null, 4));
-              import_qcobjects2.logger.info("Good! App Templates was installed!");
-              console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
-              const _template_path = (0, import_qcobjects2.findPackageNodePath)(appTemplateName);
-              if (!_template_path) throw new Error("Template package must be installed before copyTemplate can run");
-              switchCommander.copyTemplate(import_node_path.default.resolve(_template_path, appTemplateName), import_node_path.default.resolve(import_qcobjects2.CONFIG.get("projectPath"), "./")).then(() => {
-                (0, import_node_child_process.exec)("npm uninstall " + appTemplateName + " --save", (err2) => {
-                  if (err2) {
-                    throw Error(err2.message);
-                    process.exit(1);
-                    return;
-                  }
-                  (0, import_node_child_process.exec)("npm cache verify", () => {
-                  });
-                  (0, import_node_child_process.execSync)("npm install --save-dev --legacy-peer-deps qcobjects-cli ");
-                });
-                (0, import_node_child_process.exec)("npm cache verify", () => {
-                  (0, import_node_child_process.exec)("npm i --legacy-peer-deps ", (err2) => {
-                    if (err2) {
-                      throw Error(err2.message);
-                      process.exit(1);
-                      return;
-                    }
-                    import_qcobjects2.logger.info("Good! Your application is done. You can play with QCObjects now!");
-                    import_qcobjects2.logger.info("I will create the SSL certificates now. It may take some time...");
-                    (0, import_node_child_process.exec)("qcobjects-createcert", () => {
-                      import_qcobjects2.logger.info("Test certificates generated");
-                      const githubService = (0, import_qcobjects2.New)(import_qcobjects2.Service);
-                      githubService.url = "https://raw.githubusercontent.com/QCObjects/QCObjects/main/.gitignore";
-                      githubService.headers = {
-                        Accept: "application/vnd.github+json",
-                        "X-GitHub-Api-Version": "2022-11-28",
-                        "User-Agent": "qcobjects-cli"
-                      };
-                      githubService.done = () => {
-                      };
-                      githubService.fail = () => {
-                        import_qcobjects2.logger.debug("Could not fetch .gitignore from GitHub, skipping.");
-                      };
-                      (0, import_qcobjects2.serviceLoader)(githubService)?.then(({ service }) => {
-                        import_node_fs.default.writeFileSync(import_node_path.default.resolve(import_qcobjects2.CONFIG.get("projectPath"), "./.gitignore"), service.template);
-                        try {
-                          (0, import_node_child_process.execSync)("git init");
-                          import_qcobjects2.logger.debug("Git initialized.");
-                        } catch (e) {
-                          import_qcobjects2.logger.debug("Could not initialize git.");
-                        }
-                      });
-                    }).stdout?.on("data", function(data) {
-                      console.log(data);
-                    });
-                  }).stdout?.on("data", function(data) {
-                    console.log(data);
-                  });
-                });
-              }).catch((e) => {
-                console.log(e);
-              });
-            })().catch((e) => console.error(e));
-          }).stdout?.on("data", function(data) {
-            console.log(data);
-          });
-        }).stdout?.on("data", function() {
-          console.log("App generation started...");
+          const template = await acquireAppTemplate(appTemplateName, projectPath);
+          try {
+            const templatePackageJson = JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.resolve(template.templateDir, "./package.json")).toString());
+            const appPackageJson = {
+              ...templatePackageJson,
+              name: appName,
+              version: "1.0.0",
+              repository: {}
+            };
+            import_node_fs.default.writeFileSync(_package_json_file, JSON.stringify(appPackageJson, null, 4));
+            import_qcobjects2.logger.info("Good! App Templates was installed!");
+            console.log(`Starting to copy files from app template ${appTemplateName} to your project...`);
+            await switchCommander.copyTemplate(template.templateDir, projectPath);
+          } finally {
+            template.cleanup();
+          }
+          import_qcobjects2.logger.info("Installing dependencies... this can take a few minutes.");
+          const install = await runCommand("npm", ["install", "--legacy-peer-deps"], projectPath);
+          if (install.code !== 0) {
+            const hints = explainInstallFailure(install.output);
+            const details = hints.length > 0 ? `
+${hints.map((hint) => `  - ${hint}`).join("\n")}` : "";
+            throw new Error(`Dependency installation failed (npm exited with ${install.code}). The application files were generated in ${projectPath}, but its dependencies are not installed.${details}`);
+          }
+          import_qcobjects2.logger.info("Good! Your application is done. You can play with QCObjects now!");
+          import_qcobjects2.logger.info("I will create the SSL certificates now. It may take some time...");
+          const localCreateCert = import_node_path.default.resolve(
+            projectPath,
+            "node_modules",
+            ".bin",
+            process.platform.toLowerCase().startsWith("win") ? "qcobjects-createcert.cmd" : "qcobjects-createcert"
+          );
+          const createCertCommand = import_node_fs.default.existsSync(localCreateCert) ? localCreateCert : "qcobjects-createcert";
+          const certificate = await runCommand(createCertCommand, [], projectPath, true);
+          if (certificate.code !== 0) {
+            import_qcobjects2.logger.warn("Test certificates could not be generated. Run `npm run createcert` in the app directory to retry.");
+          } else {
+            import_qcobjects2.logger.info("Test certificates generated");
+          }
+          try {
+            const githubService = (0, import_qcobjects2.New)(import_qcobjects2.Service);
+            githubService.url = "https://raw.githubusercontent.com/QCObjects/QCObjects/main/.gitignore";
+            githubService.headers = {
+              Accept: "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "qcobjects-cli"
+            };
+            githubService.done = () => {
+            };
+            githubService.fail = () => {
+            };
+            const loaded = await (0, import_qcobjects2.serviceLoader)(githubService);
+            if (loaded && loaded.service && typeof loaded.service.template === "string") {
+              import_node_fs.default.writeFileSync(import_node_path.default.resolve(projectPath, "./.gitignore"), loaded.service.template);
+              import_qcobjects2.logger.debug("Fetched .gitignore from the QCObjects repository.");
+            }
+          } catch (e) {
+            import_qcobjects2.logger.debug(`Could not fetch .gitignore from GitHub, skipping: ${e?.message ?? e}`);
+          }
+          try {
+            (0, import_node_child_process.execSync)("git init", { cwd: projectPath, stdio: "ignore" });
+            import_qcobjects2.logger.debug("Git initialized.");
+          } catch (e) {
+            import_qcobjects2.logger.debug("Could not initialize git.");
+          }
+        })().catch((e) => {
+          import_qcobjects2.logger.error(`[create] ${e?.message ?? e}`);
+          process.exitCode = 1;
         });
       }, "create"),
       publish(_appName, _options) {
@@ -176,7 +328,7 @@ var global = (() => {
     program;
     constructor() {
       super();
-      this.program = import_commander.default;
+      this.program = import_commander.program;
     }
     async shellCommands(_shell_commands) {
       const results = [];
@@ -264,7 +416,8 @@ var global = (() => {
       return new Promise(() => {
         var filelist = ["/"].concat(this.fileListRecursive(`${dirPrefix}`));
         if (typeof dirPrefix !== "undefined" && dirPrefix !== "./" && dirPrefix !== ".") {
-          filelist = filelist.map((f) => f.replace(new RegExp(`${dirPrefix}/`), ""));
+          const escapedDirPrefix = dirPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          filelist = filelist.map((f) => f.replace(new RegExp(`${escapedDirPrefix}/`), ""));
         }
         filelist = filelist.filter(function(fl) {
           return fl !== "sw.js" && !fl.startsWith("node_modules/");
