@@ -47,8 +47,8 @@ Node >=22, npm >=10.
 
 ## CI / Git
 
-- **CI workflows** (`ci.yml`, `codeql-analysis.yml`) have **placeholder steps** (TODOs) — not runnable
-- Real publish: `.github/workflows/npmpublish.yml` — triggered by `v*.*.*` tags, uses OIDC (`id-token: write`), detects `-beta`/`-lts` suffix for npm dist-tag
+- **CI workflows**: `ci.yml` runs real jobs — `lint` (`npm run lint`), `test` (`npm run test:jasmine`) and `secret-scan` (gitleaks over the full history, config in `.gitleaks.toml`). `codeql-analysis.yml` is the CodeQL scan.
+- Real publish: `.github/workflows/npmpublish.yml` — triggered by `v*.*.*` tags, uses OIDC (`id-token: write`), detects `-beta`/`-lts` suffix for npm dist-tag. No `NPM_TOKEN` secret exists.
 - **Branch model:** `main` ← `development` ← `feature/*`/`fix/*`/`bugfix/*`. PRs into `development` auto-created on topic-branch push. PRs to `main` must come from `development`.
 - **No rebase.** Use `git pull` (merge).
 - **Postversion** is `"git push"` (branch only). Tag is pushed separately by `syncGit` to avoid duplicate CI.

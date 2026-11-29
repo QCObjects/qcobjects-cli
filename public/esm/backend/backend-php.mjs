@@ -1,3 +1,10 @@
+// qcobjects: esm cjs compatibility
+import { fileURLToPath as __fileURLToPath } from "node:url";
+import { dirname as __pathDirname } from "node:path";
+
+const __filename = __fileURLToPath(import.meta.url);
+const __dirname = __pathDirname(__filename);
+let exports = {};
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
@@ -8,7 +15,7 @@ var __commonJS = (cb, mod) => function __require() {
     throw mod = 0, e;
   }
 };
-import { PipeLog } from "../common-pipelog";
+import { PipeLog } from "../common-pipelog.mjs";
 import fs from "fs";
 import os from "os";
 import { exec, execSync } from "child_process";

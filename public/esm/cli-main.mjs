@@ -1,19 +1,26 @@
+// qcobjects: esm cjs compatibility
+import { fileURLToPath as __fileURLToPath } from "node:url";
+import { dirname as __pathDirname } from "node:path";
+
+const __filename = __fileURLToPath(import.meta.url);
+const __dirname = __pathDirname(__filename);
+const module = { exports: {} };
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 import "qcobjects";
-import * as EnterpriseCommands from "./enterprise-commands";
+import * as EnterpriseCommands from "./enterprise-commands.mjs";
 import { Component, CONFIG, findPackageNodePath, InheritClass, logger, New, Service, serviceLoader, global, Package, Export } from "qcobjects";
-import { QCObjectsEnterprise } from "./enterprise-commands";
-import * as QuickCorpServices from "./api-client_services";
-import { QuickCorpCloud } from "./api-client_services";
-import * as customCommands from "./cli-commands";
-import { __get_version_string__ } from "./defaultsettings";
+import { QCObjectsEnterprise } from "./enterprise-commands.mjs";
+import * as QuickCorpServices from "./api-client_services.mjs";
+import { QuickCorpCloud } from "./api-client_services.mjs";
+import * as customCommands from "./cli-commands.mjs";
+import { __get_version_string__ } from "./defaultsettings.mjs";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
 import zlib from "node:zlib";
 import { exec, execSync, spawn } from "node:child_process";
-import commander from "commander";
+import { program as commander } from "commander";
 const templatePwaPath = path.resolve(__dirname, "./templates/pwa/") + "/";
 const runCommand = /* @__PURE__ */ __name(function(command, args, cwd, quiet = false) {
   return new Promise((resolve) => {
