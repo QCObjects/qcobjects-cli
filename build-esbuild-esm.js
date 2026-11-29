@@ -219,6 +219,13 @@ const buildConfigs = {
         }
       }
     ]
+  },
+  browser: {
+    ...baseSettings,
+    outdir: "public/browser",
+    format: "iife",
+    platform: "browser",
+    outExtension: { ".js": ".js" }
   }
 };
 
@@ -256,9 +263,39 @@ const copyDir = async (source, dest, exclude = []) => {
   }
 };
 
+// Remove the artifacts of a previous browser build so the output can never
+// drift away from the sources. The templates directory is left alone because
+// it is refilled by the copy step that runs right before the build.
+const cleanBrowserOutput = async () => {
+  const browserDir = path.resolve("public/browser");
+  const walk = async dir => {
+    let entries;
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const entryPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== "templates") {
+          await walk(entryPath);
+        }
+        continue;
+      }
+      if (entry.name.endsWith(".js") || entry.name.endsWith(".js.map")) {
+        await fs.rm(entryPath, { force: true });
+      }
+    }
+  };
+  await walk(browserDir);
+};
+
 // Main execution
 (async () => {
   try {
+    await cleanBrowserOutput();
+
     // Copy templates
     const templateDirs = [
       "./build/templates",
@@ -273,7 +310,8 @@ const copyDir = async (source, dest, exclude = []) => {
 
     // Run builds in parallel
     await Promise.all([
-      esbuild.build(buildConfigs.esm)
+      esbuild.build(buildConfigs.esm),
+      esbuild.build(buildConfigs.browser)
     ]);
   } catch (error) {
     logError(error);
