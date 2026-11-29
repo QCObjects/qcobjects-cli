@@ -97,7 +97,7 @@ export class CommandHandler extends InheritClass {
         commandHandler.switchCommander.shellCommands([
           "echo $(git describe)"
         ]).then(function (response: any) {
-          const versionString = response[0].split("-")[0].slice(1).replace("\n", "");
+          const versionString = response[0].split("-")[0].slice(1).replace(/\n/g, "");
           console.log(versionString);
           const versionSuffix = commandHandler.parseVersionSuffix(versionString);
           const versionObject = commandHandler.parseVersionString(versionString);
@@ -232,7 +232,7 @@ export class CommandHandler extends InheritClass {
   }
 
   parseVersionString(versionString: string): { major: string, minor: string, patch: string } {
-    versionString = versionString.replace("\n", "");
+    versionString = versionString.replace(/\n/g, "");
     const regexpVer = /^(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
     const versionObject = { ...versionString.match(regexpVer)?.groups };
     return versionObject as { major: string, minor: string, patch: string };
@@ -241,7 +241,7 @@ export class CommandHandler extends InheritClass {
   getVersionStringFromFile(filename: any) {
     let versionString;
     try {
-      versionString = fs.readFileSync(filename).toString().replace("\n", "");
+      versionString = fs.readFileSync(filename).toString().replace(/\n/g, "");
     } catch (e) {
       versionString = "0.0.1";
     }
@@ -253,7 +253,7 @@ export class CommandHandler extends InheritClass {
   }
 
   parseVersionSuffix(versionString: string) {
-    versionString = versionString.replace("\n", "");
+    versionString = versionString.replace(/\n/g, "");
     const versionObject = this.parseVersionString(versionString);
     const semVersionString = this.buildNewSemVersionString(versionObject);
     return versionString.replace(semVersionString, "");
