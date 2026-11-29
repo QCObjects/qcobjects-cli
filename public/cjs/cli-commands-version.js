@@ -86,7 +86,7 @@ class CommandHandler extends qcobjects_1.InheritClass {
                 commandHandler.switchCommander.shellCommands([
                     "echo $(git describe)"
                 ]).then(function (response) {
-                    const versionString = response[0].split("-")[0].slice(1).replace("\n", "");
+                    const versionString = response[0].split("-")[0].slice(1).replace(/\n/g, "");
                     console.log(versionString);
                     const versionSuffix = commandHandler.parseVersionSuffix(versionString);
                     const versionObject = commandHandler.parseVersionString(versionString);
@@ -198,7 +198,7 @@ class CommandHandler extends qcobjects_1.InheritClass {
         });
     }
     parseVersionString(versionString) {
-        versionString = versionString.replace("\n", "");
+        versionString = versionString.replace(/\n/g, "");
         const regexpVer = /^(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
         const versionObject = { ...versionString.match(regexpVer)?.groups };
         return versionObject;
@@ -206,7 +206,7 @@ class CommandHandler extends qcobjects_1.InheritClass {
     getVersionStringFromFile(filename) {
         let versionString;
         try {
-            versionString = node_fs_1.default.readFileSync(filename).toString().replace("\n", "");
+            versionString = node_fs_1.default.readFileSync(filename).toString().replace(/\n/g, "");
         }
         catch (e) {
             versionString = "0.0.1";
@@ -217,7 +217,7 @@ class CommandHandler extends qcobjects_1.InheritClass {
         return `${major}.${minor}.${patch}`;
     }
     parseVersionSuffix(versionString) {
-        versionString = versionString.replace("\n", "");
+        versionString = versionString.replace(/\n/g, "");
         const versionObject = this.parseVersionString(versionString);
         const semVersionString = this.buildNewSemVersionString(versionObject);
         return versionString.replace(semVersionString, "");
