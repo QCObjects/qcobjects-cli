@@ -32,5 +32,5 @@ The CLI commands are modularized in separate files:
 - TypeScript config: [tsconfig.json](mdc:tsconfig.json)
 
 ## Build System
-- ESBuild configuration: [build-esbuild.js](mdc:build-esbuild.js)
+- ESBuild configuration: [build-esbuild-esm.js](mdc:build-esbuild-esm.js)
 - Transpilation setup: [transpile.js](mdc:transpile.js)

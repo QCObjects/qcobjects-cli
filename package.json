@@ -1,6 +1,6 @@
 {
   "name": "qcobjects-cli",
-  "version": "2.7.16",
+  "version": "2.7.17",
   "description": "qcobjects cli command line tool",
   "main": "public/cjs/index.js",
   "module": "public/esm/index.mjs",
@@ -85,7 +85,6 @@
     "mod.ts",
     "deno.json",
     "build-esbuild-esm.js",
-    "build-esbuild.js",
     "transpile.js",
     "tsconfig.json",
     "tsconfig.d.json",

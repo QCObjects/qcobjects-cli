@@ -21,7 +21,7 @@ ESLint is used for code style enforcement:
 
 ## Build Process
 The build process uses ESBuild for bundling:
-- Build script: [build-esbuild.js](mdc:build-esbuild.js)
+- Build script: [build-esbuild-esm.js](mdc:build-esbuild-esm.js)
 - Build command implementation: [src/cli-commands-build-esbuild.ts](mdc:src/cli-commands-build-esbuild.ts)
 
 ## Adding New CLI Commands

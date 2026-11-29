@@ -96,7 +96,7 @@ var global = (() => {
           commandHandler2.switchCommander.shellCommands([
             "echo $(git describe)"
           ]).then(function(response) {
-            const versionString = response[0].split("-")[0].slice(1).replace("\n", "");
+            const versionString = response[0].split("-")[0].slice(1).replace(/\n/g, "");
             console.log(versionString);
             const versionSuffix = commandHandler2.parseVersionSuffix(versionString);
             const versionObject = commandHandler2.parseVersionString(versionString);
@@ -196,7 +196,7 @@ var global = (() => {
       });
     }
     parseVersionString(versionString) {
-      versionString = versionString.replace("\n", "");
+      versionString = versionString.replace(/\n/g, "");
       const regexpVer = /^(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
       const versionObject = { ...versionString.match(regexpVer)?.groups };
       return versionObject;
@@ -204,7 +204,7 @@ var global = (() => {
     getVersionStringFromFile(filename) {
       let versionString;
       try {
-        versionString = import_node_fs.default.readFileSync(filename).toString().replace("\n", "");
+        versionString = import_node_fs.default.readFileSync(filename).toString().replace(/\n/g, "");
       } catch (e) {
         versionString = "0.0.1";
       }
@@ -214,7 +214,7 @@ var global = (() => {
       return `${major}.${minor}.${patch}`;
     }
     parseVersionSuffix(versionString) {
-      versionString = versionString.replace("\n", "");
+      versionString = versionString.replace(/\n/g, "");
       const versionObject = this.parseVersionString(versionString);
       const semVersionString = this.buildNewSemVersionString(versionObject);
       return versionString.replace(semVersionString, "");
