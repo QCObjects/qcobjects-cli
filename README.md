@@ -5,51 +5,241 @@
 >
 > ![logo](https://qcobjects.dev/qcobjects_01.png)
 
-Learn more about QCObjects framework in [https://qcobjects.dev](https://qcobjects.dev)
+The QCObjects CLI is the command line companion of the
+[QCObjects framework](https://qcobjects.dev). It scaffolds applications, compiles
+TypeScript into CommonJS, ESM and browser bundles, lints your source with
+QCObjects' own rules, drives semantic versioning, and runs the servers that host
+QCObjects apps.
 
-To start, use:
+## Requirements
+
+- Node.js >= 22
+- npm >= 10
+
+## Installation
+
+Install it globally to get the `qcobjects` command:
+
 ```shell
-> su - qcobjects
+npm install -g qcobjects-cli
 ```
-and go to the path ~/projects/mynewapp
 
-To create a new progressive web app type:
+Or run it without installing anything:
+
+```shell
+npx qcobjects-cli --help
+```
+
+### Binaries
+
+| Command | Purpose |
+|---------|---------|
+| `qcobjects` (also `qco`, `qcobjects-cli`) | The CLI itself |
+| `qcobjects-server` (also `qcobjects-http2-server`) | HTTP/2 server for QCObjects apps |
+| `qcobjects-http-server` | HTTP/1.1 server |
+| `qcobjects-gae-server` | Google App Engine server entry point |
+| `qcobjects-shell` | Development shell server, used by `npm start` |
+| `qcobjects-createcert` | Generates the self-signed localhost certificates |
+| `qcobjects-collab` | Collaboration server entry point |
+
+## Quick start
+
+Create a new progressive web app:
+
 ```shell
 > qcobjects create mynewapp --pwa
 ```
 
-To create an accelerated mobile page type:
+Create an accelerated mobile page app, a PHP app, or an app from any npm
+template package:
+
 ```shell
 > qcobjects create mynewapp --amp
+> qcobjects create mynewapp --php
+> qcobjects create mynewapp --custom my-template-package
 ```
 
-The QCObjects HTTP2 Server Settings file is in:
+`qcobjects create` copies the template into the current directory, runs
+`npm init -y` and `npm install --legacy-peer-deps`, generates the test
+certificates, drops in a `.gitignore` and initializes a git repository. The
+server settings file lives in:
+
 ```shell
 /etc/qcobjects/config.json
 ```
 
 To check the status of the service:
+
 ```shell
 > service qcobjects status
 ```
 
 To start|stop|prestart the service:
+
 ```shell
 > service qcobjects start
 > service qcobjects stop
 > service qcobjects restart
 ```
 
-## Building frontend packages for npm
+## Command reference
 
-Third-party packages that ship browser code (frontend services and frontend components)
-need a build that produces an importable module for bundlers: CommonJS, ESM, a browser
-(IIFE) bundle and type declarations, with `qcobjects` left external.
+Every command below is registered by the CLI itself. Run
+`qcobjects <command> --help` to see the authoritative option list for any of
+them.
+
+| Command | Alias | What it does |
+|---------|-------|--------------|
+| [`create`](#create-appname) | — | Scaffolds a new application from a template package |
+| [`publish`](#publish-appname) | — | Publishes an application *(not implemented yet)* |
+| [`generate-sw`](#generate-sw-appname) | — | Generates a service worker for a PWA |
+| [`launch`](#launch-appname) | — | Starts the server for the app in the current directory |
+| [`upgrade-to-enterprise`](#upgrade-to-enterprise) | — | Upgrades the project to QCObjects Enterprise Edition |
+| [`build:typescript`](#buildtypescript-configfile) | `build:ts` | Compiles TypeScript with the given tsconfig |
+| [`build:esbuild`](#buildesbuild) | `build:esb` | Builds CJS, ESM and browser bundles with esbuild |
+| [`build:frontend-service`](#buildfrontend-service-configfile) | `build:fs` | Builds a frontend service package for npm |
+| [`build:frontend-component`](#buildfrontend-component-configfile) | `build:fc` | Builds a frontend component package for npm |
+| [`publish:static`](#publishstatic-source-dest) | — | Copies a directory tree to a destination |
+| [`lint`](#lint-targets) | — | Lints JS/TS files with QCObjects' built-in ESLint rules |
+| [`jira`](#jira-subcommand) | — | Reads the issue list from Jira Cloud |
+| [`v-patch`](#versioning) | — | Bumps the patch version |
+| [`v-minor`](#versioning) | — | Bumps the minor version |
+| [`v-major`](#versioning) | — | Bumps the major version |
+| [`v-sync`](#versioning) | — | Syncs the `VERSION` file with the latest git tag |
+| [`v-changelog`](#versioning) | — | Prints a changelog built from the annotated tags |
+
+Global options:
+
+| Option | Description |
+|--------|-------------|
+| `-V, --version` | Prints the framework, SDK and CLI versions |
+| `-h, --help` | Prints the help for the CLI or for a single command |
+
+### `create <appname>`
+
+Creates an application named `<appname>` in the current directory.
+
+| Option | Description |
+|--------|-------------|
+| `--pwa`, `--create-pwa` | Creates the progressive web app assets (default template) |
+| `--amp`, `--create-amp` | Creates the accelerated mobile page assets |
+| `--php`, `--create-php` | Creates the PWA PHP assets |
+| `--custom`, `--create-custom <templateappname>` | Creates the app from any npm package template |
+| `--tests`, `--create-tests` | Reserved for the test-suite template; not consumed yet |
+
+Each flag selects a different template package:
+
+| Flag | Template package |
+|------|------------------|
+| `--pwa` (and the default) | `qcobjectsnewapp` |
+| `--amp` | `qcobjects-ecommerce-amp` |
+| `--php` | `qcobjectsnewphp` |
+| `--custom <pkg>` | any npm package that ships an app template |
+
+```shell
+# PWA (default template)
+qcobjects create mynewapp
+
+# Accelerated mobile pages
+qcobjects create mynewapp --amp
+
+# PHP flavored PWA
+qcobjects create mynewapp --php
+
+# Your own template package
+qcobjects create mynewapp --custom @my-org/my-template
+```
+
+The template is fetched as a plain tarball, so scaffolding never resolves the
+template's dependency tree — it only needs Node on the machine.
+
+### `publish <appname>`
+
+Publishes an application named `<appname>`.
+
+| Option | Description |
+|--------|-------------|
+| `--pwa`, `--create-pwa` | Publishes the progressive web app assets |
+| `--amp`, `--create-amp` | Publishes the accelerated mobile page assets |
+| `--php`, `--create-php` | Publishes the PWA PHP assets |
+| `--custom`, `--create-custom <templateappname>` | Publishes an app from any npm package template |
+| `--tests`, `--create-tests` | Publishes the test suite |
+
+> **Not implemented yet.** The command is registered and accepts its options,
+> but it currently only logs that it is not yet implemented.
+
+### `generate-sw <appname>`
+
+Generates a service worker (`sw.js`) for a progressive web app, listing every
+file that should be cached.
+
+| Option | Description |
+|--------|-------------|
+| `-d`, `--dir <dirPrefix>` | Creates the service worker in a specific directory |
+
+Files that are never cached: `node_modules/`, `*.pem`, `*.sh`, `package*.json`,
+dotfiles and `sw.js` itself.
+
+```shell
+qcobjects generate-sw mynewapp
+qcobjects generate-sw mynewapp --dir ./public
+```
+
+Afterwards, point the framework at the generated file in your `init.js`:
+
+```javascript
+CONFIG.set('serviceWorkerURI', '/sw.js');
+```
+
+### `launch <appname>`
+
+Launches the application: it starts `qcobjects-server` and tells you to open
+`https://localhost` in a browser. Press `Ctrl-C` to stop serving.
+
+```shell
+qcobjects launch mynewapp
+```
+
+### `upgrade-to-enterprise`
+
+Upgrades the current project to QCObjects Enterprise Edition.
+
+```shell
+qcobjects upgrade-to-enterprise
+```
+
+### `build:typescript <configFile>`
+
+Builds TypeScript files using the specified config file. Useful when your
+project keeps more than one `tsconfig`, for example a dedicated config for
+tests.
+
+```shell
+qcobjects build:typescript tsconfig.json
+```
+
+Alias: `build:ts`.
+
+### `build:esbuild`
+
+Builds the project using esbuild for CommonJS, ESM and browser formats. It
+takes no arguments and picks up every `src/**/*.ts` entry point.
+
+```shell
+qcobjects build:esbuild
+```
+
+Alias: `build:esb`.
 
 ### `build:frontend-service <configFile>`
 
-Builds a QCObjects **frontend service package** — the shape used by packages such as
-`@qcobjects/qcobjects-service-github`.
+Third-party packages that ship browser code (frontend services and frontend
+components) need a build that produces an importable module for bundlers:
+CommonJS, ESM, a browser (IIFE) bundle and type declarations, with `qcobjects`
+left external.
+
+Builds a QCObjects **frontend service package** — the shape used by packages
+such as `@qcobjects/qcobjects-service-github`.
 
 ```shell
 > qcobjects build:frontend-service tsconfig.json
@@ -59,8 +249,8 @@ Alias: `build:fs`.
 
 ### `build:frontend-component <configFile>`
 
-Builds a QCObjects **frontend component package** — the shape used by packages that ship
-UI components, controllers and their assets.
+Builds a QCObjects **frontend component package** — the shape used by packages
+that ship UI components, controllers and their assets.
 
 ```shell
 > qcobjects build:frontend-component tsconfig.json
@@ -74,7 +264,7 @@ Alias: `build:fc`.
 | `-g, --global-name <name>` | Global name of the browser (IIFE) bundle (default: `QCObjectsComponent`) |
 | `-w, --write-exports` | Update the `package.json` `exports` map to point at the built entry points |
 
-Both commands:
+Both frontend builds:
 
 - compile TypeScript, then bundle with esbuild into `public/cjs/index.cjs`,
   `public/esm/index.mjs` and `public/browser/index.js`
@@ -86,11 +276,86 @@ Both commands:
   (`types` / `import` / `require`) and removes a `browser` field pointing at the IIFE
   global, which bundlers cannot import
 
-## Synced Semantic Versioning
+### `publish:static <source> <dest>`
 
-Version management is handled through the `VERSION` file at the project root. Commands read from and write to this file, and can optionally sync changes to `package.json` and git.
+Publishes (copies) all files and directories from `<source>` to `<dest>`.
 
-### `v-patch [filename]`
+| Option | Description |
+|--------|-------------|
+| `-e`, `--exclude <excludePaths...>` | Exclude some paths or files |
+
+```shell
+qcobjects publish:static ./build ./dist
+qcobjects publish:static ./build ./dist --exclude node_modules .gitignore
+```
+
+### `lint [targets...]`
+
+Lints JS/TS files using built-in QCObjects settings. The default target is
+`src/**/*.ts`.
+
+| Option | Description |
+|--------|-------------|
+| `-f`, `--fix` | Automatically fix problems |
+| `-c`, `--config <path>` | Use a specific eslint config file |
+
+```shell
+# Lint the default target
+qcobjects lint
+
+# Lint specific files and apply the fixes
+qcobjects lint src/**/*.ts --fix
+
+# Use your own flat config
+qcobjects lint --config eslint.config.mjs
+```
+
+The built-in configuration parses TypeScript with `@typescript-eslint`, enables
+browser, Node and CommonJS globals, and ignores `node_modules/`, `build/`,
+`public/`, `dist/`, `coverage/` and `.git/`. If your project ships an
+`eslint.config.js`, `eslint.config.mjs` or `eslint.config.cjs`, that file is
+picked up automatically and the built-in defaults are only used as a fallback.
+Legacy `.eslintrc` files are detected and reported, but not supported.
+
+### `jira <subcommand>`
+
+Jira Cloud integration. The only sub-command today is `issues`, which prints
+the issue list of the configured project.
+
+| Option | Description |
+|--------|-------------|
+| `-u`, `--from-user [username]` | User name |
+| `-fp`, `--from-project <projectName>` | Project name |
+| `-p`, `--pwd <password]` | Password |
+| `-f`, `--format <format>` | Format (json, table) |
+
+```shell
+qcobjects jira issues
+```
+
+The credentials are read from the `jira` section of your `config.json`:
+
+```json
+{
+  "jira": {
+    "domain": "your-domain.atlassian.net",
+    "username": "user@example.com",
+    "auth_token": "your-api-token",
+    "project": "PROJ"
+  }
+}
+```
+
+> The four flags above are accepted by the command, but the `issues`
+> sub-command currently reads its credentials from `config.json`.
+
+### Versioning
+
+Version management is handled through the `VERSION` file at the project root.
+Commands read from and write to this file, and can optionally sync changes to
+`package.json` and git.
+
+#### `v-patch [filename]`
 
 Bumps the patch number (e.g., `1.2.3` → `1.2.4`). Default filename is `VERSION`.
 
@@ -111,7 +376,7 @@ qcobjects v-patch --git -m "fix: resolve timeout issue"
 qcobjects v-patch --git --npm
 ```
 
-### `v-minor [filename]`
+#### `v-minor [filename]`
 
 Bumps the minor number (e.g., `1.2.3` → `1.3.0`). Supports the same options as `v-patch`.
 
@@ -119,7 +384,7 @@ Bumps the minor number (e.g., `1.2.3` → `1.3.0`). Supports the same options as
 qcobjects v-minor --git -m "feat: add collaboration endpoints"
 ```
 
-### `v-major [filename]`
+#### `v-major [filename]`
 
 Bumps the major number (e.g., `1.2.3` → `2.0.0`). Supports the same options as `v-patch`.
 
@@ -127,7 +392,7 @@ Bumps the major number (e.g., `1.2.3` → `2.0.0`). Supports the same options as
 qcobjects v-major --git --npm -m "breaking: migrate to new API"
 ```
 
-### `v-sync [filename]`
+#### `v-sync [filename]`
 
 Reads the current version from `git describe` (latest tag), writes it to the `VERSION` file, updates `package.json` with `npm version`, commits, tags, and pushes.
 
@@ -139,7 +404,7 @@ Reads the current version from `git describe` (latest tag), writes it to the `VE
 qcobjects v-sync -m "sync after release merge"
 ```
 
-### `v-changelog`
+#### `v-changelog`
 
 Generates a changelog from annotated git tags, grouped by minor version, printed to stdout.
 
@@ -147,7 +412,7 @@ Generates a changelog from annotated git tags, grouped by minor version, printed
 qcobjects v-changelog > CHANGELOG.md
 ```
 
-### Typical workflow
+#### Typical workflow
 
 ```shell
 # 1. Bump the patch version and push everything
@@ -159,7 +424,7 @@ qcobjects v-patch --git --npm -m "your message"
 qcobjects v-changelog > CHANGELOG.md
 ```
 
-### CI Pipeline Considerations
+### CI pipeline considerations
 
 When using `v-patch --git --npm`, the command calls `npm version` internally. This triggers the `preversion` and `postversion` scripts in your `package.json`:
 
@@ -190,36 +455,105 @@ This repo uses GitHub Actions and configures `postversion` to push the branch on
 
 The tag is still pushed once by `syncGit` after the `VERSION` file is committed.
 
----
+## Extending the CLI
 
-```shell
-   .d88888b.  .d8888b.  .d88888b. 888       d8b                888
-  d88P" "Y88bd88P  Y88bd88P" "Y88b888       Y8P                888
-  888     888888    888888     888888                          888
-  888     888888       888     88888888b.  8888 .d88b.  .d8888b888888.d8888b
-  888     888888       888     888888 "88b "888d8P  Y8bd88P"   888   88K
-  888 Y8b 888888    888888     888888  888  88888888888888     888   "Y8888b.
-  Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88
-   "Y888888"  "Y8888P"  "Y88888P" 88888P"   888 "Y8888  "Y8888P "Y888 88888P'
-         Y8b                                888
-                                           d88P
-                                         888P"
+The CLI discovers its own commands from the packages listed in your
+`dependencies` and `devDependencies`. A package becomes a command provider when
+its `package.json` carries the `qcobjects-command` keyword:
 
-  Usage: qcobjects [options] [command]
-
-  Options:
-    -V, --version                output the version number
-    -h, --help                   output usage information
-
-  Commands:
-    create [options] <appname>   Creates an app with <appname>
-    publish [options] <appname>  Publishes an app with <appname>
-    generate-sw <appname>        Generates the service worker  <appname>
-    launch <appname>             Launches the application
-
-  Use:
-    $ qcobjects-cli [command] --help
-    For detailed information of a command
-
+```json
+{
+  "name": "my-qcobjects-commands",
+  "keywords": ["qcobjects-command"]
+}
 ```
 
+The provider registers itself under a `com.qcobjects.cli.commands.*` package
+name and exports a class whose name ends with `CommandHandler`. The class
+receives the active commander in its constructor and registers the commands it
+wants to expose:
+
+```typescript
+import { Package, InheritClass } from "qcobjects";
+
+export class MyCommandHandler extends InheritClass {
+  constructor({ switchCommander }: { switchCommander: any }) {
+    super({ switchCommander });
+    switchCommander.program
+      .command("hello <name>")
+      .description("Says hello to <name>")
+      .action((name: string) => console.log(`Hello ${name}`));
+  }
+}
+
+Package("com.qcobjects.cli.commands.hello", [MyCommandHandler]);
+```
+
+Autodiscovery is controlled by the `autodiscover` setting in `config.json`,
+which is enabled by default and turns on every kind of discovery. The
+per-kind overrides `autodiscover_commands`, `autodiscover_handlers` and
+`autodiscover_libs` enable a single kind on their own.
+
+## Development
+
+Useful npm scripts of this repository:
+
+| Script | What it does |
+|--------|--------------|
+| `npm run build` | Full build: types → CJS → ESM/browser bundles |
+| `npm run build:ts` | Builds the CommonJS output (runs the tests first) |
+| `npm run build:ts-types` | Builds the type declarations only |
+| `npm run build:esbuild` | Builds the ESM and browser bundles |
+| `npm run lint` | Lints `src/**/*.ts` with ESLint and applies the fixes |
+| `npm run test:jasmine` | Runs the Jasmine spec suite |
+| `npm test` | Lint + Jasmine |
+| `npm start` | Starts the development shell server |
+| `npm run cli:help` | Prints the CLI help |
+
+## CLI help
+
+The output of `qcobjects --help`:
+
+```shell
+Usage: qcobjects-cli [options] [command]
+
+Options:
+  -V, --version                                    output the version number
+  -h, --help                                       display help for command
+
+Commands:
+  create [options] <appname>                       Creates an app with <appname>
+  v-major [options] [filename]                     Semantic Versioning: Upgrade to a new major version
+  v-minor [options] [filename]                     Semantic Versioning: Upgrade to a new minor version
+  v-patch [options] [filename]                     Semantic Versioning: Upgrade to a new patch version
+  v-sync [options] [filename]                      Semantic Versioning: Sync the version of NPM with version of GIT
+  v-changelog                                      Semantic Versioning: Shows a changelog using Semantic Versioning
+  jira [options] <subcommand>                      Jira Integration:
+                              Sub-Commands can be:
+                                  issues: To get the issues list from JIRA
+
+  publish:static [options] <source> <dest>         Publishes (copy) all files and directories from source to dest
+  build:typescript <configFile>                    Builds TypeScript files using the specified config file
+  build:ts <configFile>                            Alias for build:typescript - Builds TypeScript files using the specified config file
+  build:esbuild                                    Builds the project using esbuild for CJS, ESM, and browser formats
+  build:esb                                        Alias for build:esbuild - Builds the project using esbuild
+  build:frontend-service <configFile>              Builds a QCObjects frontend service package (types + CJS + ESM + browser)
+  build:fs <configFile>                            Alias for build:frontend-service - Builds a QCObjects frontend service package
+  build:frontend-component [options] <configFile>  Builds a QCObjects frontend component package (types + CJS + ESM + browser + assets)
+  build:fc [options] <configFile>                  Alias for build:frontend-component - Builds a QCObjects frontend component package
+  lint [options] [targets...]                      Lints JS/TS files using built-in QCObjects settings. Default target: src/**/*.ts
+  publish [options] <appname>                      Publishes an app with <appname>
+  upgrade-to-enterprise                            Upgrades to QCObjects Enterprise Edition
+  generate-sw [options] <appname>                  Generates the service worker <appname>
+  launch <appname>                                 Launches the application
+  help [command]                                   display help for command
+
+Use:
+  $ qcobjects-cli [command] --help
+  For detailed information of a command
+```
+
+## License
+
+MIT — see [LICENSE.txt](LICENSE.txt). Security reports are handled as described
+in [SECURITY.md](SECURITY.md).
