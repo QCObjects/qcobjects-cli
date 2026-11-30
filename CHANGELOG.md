@@ -2,6 +2,12 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.7.19
+
+	- README now documents every command of the CLI, with its options and
+	  aliases, plus the installation, the shipped binaries, the plugin command
+	  extension guide and the repository's own npm scripts
+
 ## v2.7.18
 
 	- Maintenance release with refreshed package metadata and documentation
