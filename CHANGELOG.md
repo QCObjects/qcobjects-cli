@@ -2,6 +2,10 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.7.18
+
+	- Maintenance release with refreshed package metadata and documentation
+
 ## v2.7.17
 
 	- The browser bundle (public/browser) is now generated from the sources by
