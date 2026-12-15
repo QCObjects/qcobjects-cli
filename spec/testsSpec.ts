@@ -8,6 +8,8 @@ describe("QCObjects Integrity", function () {
   it("Verifying the version of CLI Tool", function () {
     console.log("Verifying the version of QCObjects is required and same for devDependencies and peerDependencies...");
     expect(package_config.devDependencies.qcobjects).toEqual(package_config.peerDependencies.qcobjects);
+    expect(package_config.dependencies.qcobjects).toEqual(package_config.peerDependencies.qcobjects);
+    expect(package_config.dependencies["qcobjects-sdk"]).toEqual(package_config.peerDependencies["qcobjects-sdk"]);
     console.log("Verifying the version of CLI Tool... OK");
   });
 

@@ -30,6 +30,11 @@ Or run it without installing anything:
 npx qcobjects-cli --help
 ```
 
+`qcobjects` and `qcobjects-sdk` are installed as runtime dependencies and also
+declared as peer dependencies. This preserves application version compatibility
+while allowing the CLI to start inside the self-hosted Core repository, where a
+peer-only installation cannot resolve the invoking package from `node_modules`.
+
 ### Binaries
 
 | Command | Purpose |
