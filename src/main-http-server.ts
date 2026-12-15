@@ -29,6 +29,7 @@ import http from "http";
 import URL from "url";
 import { FileDispatcher } from "./main-file";
 import { PipeLog } from "./common-pipelog";
+import { trimRequestPathname } from "./request-pathname";
 
 
 const absolutePath = path.resolve(__dirname, "./");
@@ -489,7 +490,7 @@ export class HTTPServer extends InheritClass {
           this.request.scriptname = this.request.pathname.split("/").reverse()[0] || CONFIG.get("documentRootFileIndex", "index.html");
         }
       }
-      this.request.pathname = this.request.pathname.substr(0, this.request.pathname.lastIndexOf("/"));
+      this.request.pathname = trimRequestPathname(this.request.pathname);
 
       logger.debug(PipeLog.pipe(this.request));
 

@@ -42,6 +42,7 @@ var global = (() => {
   var import_node_http = __toESM(require("node:http"));
   var import_main_file = require("./main-file");
   var import_common_pipelog = require("./common-pipelog");
+  var import_request_pathname = require("./request-pathname");
   const absolutePath = import_node_path.default.resolve(__dirname, "./");
   const ImportMicroservice = /* @__PURE__ */ __name(function(microservicePackage) {
     let _ret_;
@@ -319,7 +320,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
             request2.scriptname = request2.pathname.split("/").reverse()[0] || import_qcobjects.CONFIG.get("documentRootFileIndex", "index.html");
           }
         }
-        this.request.pathname = request2.pathname.substr(0, request2.pathname.lastIndexOf("/"));
+        this.request.pathname = (0, import_request_pathname.trimRequestPathname)(request2.pathname);
         import_qcobjects.logger.debug(import_common_pipelog.PipeLog.pipe(this.request));
         if ((0, import_qcobjects.get)("backendAvailable")) {
           import_qcobjects.logger.info("Backend Microservices Available...");

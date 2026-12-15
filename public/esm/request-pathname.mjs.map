@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/request-pathname.ts"],
+  "sourcesContent": ["/**\n * Trim a request pathname to its directory prefix without accepting malformed input.\n *\n * A root `/` is valid: its last slash index is 0 and trimming returns an empty\n * string for the existing response fallback to normalize. Null, undefined,\n * empty, and slashless values are rejected instead of being silently routed to\n * that fallback.\n */\nexport const trimRequestPathname = (pathname: unknown): string => {\n  if (typeof pathname !== \"string\" || pathname.lastIndexOf(\"/\") < 0) {\n    throw Error(\"request.pathname is not a string or does not contain a '/' character.\");\n  }\n  return pathname.substr(0, pathname.lastIndexOf(\"/\"));\n};\n"],
+  "mappings": ";;AAQO,MAAM,sBAAsB,wBAAC,aAA8B;AAChE,MAAI,OAAO,aAAa,YAAY,SAAS,YAAY,GAAG,IAAI,GAAG;AACjE,UAAM,MAAM,uEAAuE;AAAA,EACrF;AACA,SAAO,SAAS,OAAO,GAAG,SAAS,YAAY,GAAG,CAAC;AACrD,GALmC;",
+  "names": []
+}
