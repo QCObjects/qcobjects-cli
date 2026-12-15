@@ -2,6 +2,12 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.8.1
+
+	- Install qcobjects and qcobjects-sdk as runtime dependencies while
+	  retaining their peer ranges, allowing build:core to start in the
+	  self-hosted Core repository where peer-only installation is insufficient
+
 ## v2.8.0
 
 	- Centralize build governance with build:core, build:sdk and build:pwa
