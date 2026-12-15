@@ -347,6 +347,17 @@ declare module "main-file" {
         done(headers: any, body: any, templateURI?: string, isTemplate?: boolean): void;
     }
 }
+declare module "request-pathname" {
+    /**
+     * Trim a request pathname to its directory prefix without accepting malformed input.
+     *
+     * A root `/` is valid: its last slash index is 0 and trimming returns an empty
+     * string for the existing response fallback to normalize. Null, undefined,
+     * empty, and slashless values are rejected instead of being silently routed to
+     * that fallback.
+     */
+    export const trimRequestPathname: (pathname: unknown) => string;
+}
 declare module "main-http-gae-server" {
     import { InheritClass } from "qcobjects";
     export class HTTPServer extends InheritClass {
