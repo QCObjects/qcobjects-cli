@@ -2,6 +2,12 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.7.20
+
+	- HTTP, HTTP/2 and GAE servers now fail closed on malformed request
+	  pathnames with an intentional error instead of an unhandled TypeError,
+	  while preserving the root path and existing valid-path behavior
+
 ## v2.7.19
 
 	- README now documents every command of the CLI, with its options and
