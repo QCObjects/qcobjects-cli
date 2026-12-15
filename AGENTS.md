@@ -15,6 +15,9 @@ Node >=22, npm >=10.
 | Build CJS only (runs test first) | `npm run build:ts` |
 | Build types only | `npm run build:ts-types` |
 | Build ESM + browser IIFE | `npm run build:esbuild` |
+| Build a Core project from its CWD | `qcobjects build:core` |
+| Build an SDK project from its CWD | `qcobjects build:sdk` |
+| Build a PWA app from its CWD | `qcobjects build:pwa` |
 | Build frontend service package | `qcobjects build:frontend-service <configFile>` (alias `build:fs`) |
 | Build frontend component package | `qcobjects build:frontend-component <configFile>` (alias `build:fc`) |
 | Dev server | `npm start` (aliases `qcobjects-shell`) |
@@ -25,6 +28,7 @@ Node >=22, npm >=10.
 - **Commands** in `src/cli-commands-*.ts`, registered via `src/cli-commands.ts`
 - **Servers:** HTTP (`src/main-http-server.ts`), HTTP/2 (`src/main-http2-server.ts`), GAE (`src/main-http-gae-server.ts`)
 - **Build pipeline:** Custom `transpile.js` (TS compiler API) → CJS, then `build-esbuild-esm.js` → ESM + browser IIFE
+- **Centralized project builds:** `src/project-build.ts` owns sequential Core/SDK/PWA stages; `src/cli-commands-build-project.ts` registers their commands. Extracted declaration post-build resources live in `src/templates/project-builders/` and run with the invoking project as CWD.
 - **Output:** `public/cjs/`, `public/esm/`, `public/browser/`, `public/types/`
 - **Deno:** `deno.json` + `mod.ts` for Deno compatibility
 - **Entrypoints:** `src/qcobjects-cli.ts` (CLI), `src/qcobjects-http{-2,}-server.ts` (servers), `src/qcobjects-shell.ts`, `src/qcobjects-collab.ts`
@@ -33,8 +37,8 @@ Node >=22, npm >=10.
 
 ## Testing
 
-- **Framework:** Jasmine v3.7, single spec at `spec/testsSpec.ts`
-- Verifies `qcobjects` version matches between `peerDependencies` and `devDependencies`
+- **Framework:** Jasmine v3.7, specs under `spec/`
+- Verifies `qcobjects` version matches between `peerDependencies` and `devDependencies`; `testsProjectBuildSpec.ts` also builds external Core/SDK/PWA fixtures and checks fail-fast behavior
 - **Mock:** `tsconfig.jasmine.json` maps `qcobjects-sdk` → `spec/mocks/qcobjects-sdk.mock.ts` (file may not exist yet)
 - Config: `stopSpecOnExpectationFailure: true`, `failSpecWithNoExpectations: true`, `random: false`
 

@@ -96,6 +96,9 @@ them.
 | [`launch`](#launch-appname) | — | Starts the server for the app in the current directory |
 | [`upgrade-to-enterprise`](#upgrade-to-enterprise) | — | Upgrades the project to QCObjects Enterprise Edition |
 | [`build:typescript`](#buildtypescript-configfile) | `build:ts` | Compiles TypeScript with the given tsconfig |
+| [`build:core`](#buildcore) | — | Runs the centralized QCObjects Core build in the current project |
+| [`build:sdk`](#buildsdk) | — | Runs the centralized QCObjects SDK build in the current project |
+| [`build:pwa`](#buildpwa) | — | Runs the centralized PWA application build in the current project |
 | [`build:esbuild`](#buildesbuild) | `build:esb` | Builds CJS, ESM and browser bundles with esbuild |
 | [`build:frontend-service`](#buildfrontend-service-configfile) | `build:fs` | Builds a frontend service package for npm |
 | [`build:frontend-component`](#buildfrontend-component-configfile) | `build:fc` | Builds a frontend component package for npm |
@@ -219,6 +222,90 @@ qcobjects build:typescript tsconfig.json
 ```
 
 Alias: `build:ts`.
+
+### `build:core`
+
+Runs the canonical QCObjects Core pipeline from the **current working
+directory**. The command takes no arguments and does not install dependencies.
+
+```json
+{
+  "scripts": {
+    "build": "qcobjects build:core"
+  }
+}
+```
+
+The sequential stages are:
+
+1. generate declarations with `tsconfig.d.json`;
+2. run the project's `coverage` npm script;
+3. compile `tsconfig.json`;
+4. bundle `src/index.cts`, `src/index.mts`, and `src/QCObjects.ts` into
+   `public/cjs/index.cjs`, `public/esm/index.mjs`, and
+   `public/browser/QCObjects.js`;
+5. add the package-named `qcobjects` declaration, its public `types` closure,
+   and declaration-map mappings.
+
+Core TypeScript diagnostics are fatal. The declaration post-processing is
+idempotent, so repeated builds do not stack generated modules. The project must
+provide the Core source entries, both tsconfigs, and a `coverage` script; the
+CLI supplies the extracted declaration post-build resources.
+
+### `build:sdk`
+
+Runs the canonical QCObjects SDK pipeline from the **current working
+directory**. The command takes no arguments and does not install dependencies.
+
+```json
+{
+  "scripts": {
+    "build": "qcobjects build:sdk"
+  }
+}
+```
+
+The sequential stages are declarations (`tsconfig.d.json`), the project's
+`test` script, TypeScript (`tsconfig.json`), CJS/ESM/browser bundles from
+`src/index.ts`, and idempotent `qcobjects-sdk` declaration post-processing.
+Artifacts are written under `public/cjs`, `public/esm`, `public/browser`, and
+`public/types`.
+
+The SDK's legacy compiler policy is preserved: diagnostics are printed, but
+only an emit-skipped result aborts compilation. Test, bundling, missing-input,
+and post-processing failures are fatal and stop subsequent stages.
+
+### `build:pwa`
+
+Runs the canonical QCObjects PWA application pipeline from the **current
+working directory**. The command takes no arguments and does not install
+dependencies or run Parcel. A stamped app can delegate its normal build:
+
+```json
+{
+  "scripts": {
+    "build": "qcobjects build:pwa"
+  }
+}
+```
+
+The sequential stages are:
+
+1. remove AppleDouble metadata, clean staged templates, and copy static files
+   from `src/` to `build/` (excluding `js` directories and `.DS_Store`);
+2. run the app's `test` script and compile `tsconfig.json`;
+3. clean published templates and copy static files from `build/` to `public/`;
+4. minify `build/css/**/*.css` into `public/css`;
+5. bundle and minify `build/js/**/*.js` into `public/js` as browser IIFEs with
+   `keepNames` enabled and Node builtins/`types` external;
+6. generate `public/sw.js` from the CLI's PWA template and the published file
+   list.
+
+PWA TypeScript diagnostics retain the legacy visible-but-nonfatal policy unless
+emission is skipped. Missing HTML/CSS/JS inputs, failed tests, failed bundling,
+and service-worker write failures are fatal. The command writes only the
+canonical `build/` and `public/` artifacts and the metadata cleanup targets;
+it does not rewrite `package.json` or install packages.
 
 ### `build:esbuild`
 
@@ -535,6 +622,9 @@ Commands:
   publish:static [options] <source> <dest>         Publishes (copy) all files and directories from source to dest
   build:typescript <configFile>                    Builds TypeScript files using the specified config file
   build:ts <configFile>                            Alias for build:typescript - Builds TypeScript files using the specified config file
+  build:core                                       Builds a QCObjects Core project from the current working directory
+  build:sdk                                        Builds a QCObjects SDK project from the current working directory
+  build:pwa                                        Builds a QCObjects PWA application from the current working directory
   build:esbuild                                    Builds the project using esbuild for CJS, ESM, and browser formats
   build:esb                                        Alias for build:esbuild - Builds the project using esbuild
   build:frontend-service <configFile>              Builds a QCObjects frontend service package (types + CJS + ESM + browser)

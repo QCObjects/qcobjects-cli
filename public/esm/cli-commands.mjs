@@ -5,11 +5,13 @@ import * as buildTypescript from "./cli-commands-build-typescript.mjs";
 import * as buildEsbuild from "./cli-commands-build-esbuild.mjs";
 import * as buildFrontendService from "./cli-commands-build-frontend-service.mjs";
 import * as buildFrontendComponent from "./cli-commands-build-frontend-component.mjs";
+import * as buildProject from "./cli-commands-build-project.mjs";
 import * as lintCommand from "./cli-commands-lint.mjs";
 export {
   buildEsbuild,
   buildFrontendComponent,
   buildFrontendService,
+  buildProject,
   buildTypescript,
   jiraCommand,
   lintCommand,
