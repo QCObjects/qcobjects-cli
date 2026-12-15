@@ -69,6 +69,44 @@ declare module "cli-commands-build-frontend-service" {
         });
     }
 }
+declare module "project-build" {
+    export type ProjectBuildKind = "core" | "sdk" | "pwa";
+    type BuildStage = {
+        label: string;
+        run: () => void | Promise<void>;
+    };
+    export const assertProjectFiles: (projectRoot: string, requiredPaths: string[]) => void;
+    export const readProjectPackage: (projectRoot: string) => any;
+    export const runBuildStages: (kind: ProjectBuildKind, stages: BuildStage[]) => Promise<void>;
+    export const runNpmScript: (projectRoot: string, scriptName: string) => Promise<void>;
+    export const compileTypeScript: (projectRoot: string, configFile: string, { failOnDiagnostics }?: {
+        failOnDiagnostics?: boolean;
+    }) => void;
+    export const runExtractedBuildScript: (projectRoot: string, scriptName: string) => Promise<void>;
+    export const copyDirectory: (source: string, destination: string, excludedNames?: string[]) => Promise<void>;
+    export const removeAppleDoubleFiles: (projectRoot: string) => Promise<void>;
+    export const minifyPwaCss: (projectRoot: string) => Promise<void>;
+    export const bundlePwaJavaScript: (projectRoot: string) => Promise<void>;
+    export const generatePwaServiceWorker: (projectRoot: string, appName: string, appVersion?: string) => Promise<string>;
+    export const buildCoreProject: (projectRoot?: string) => Promise<void>;
+    export const buildSdkProject: (projectRoot?: string) => Promise<void>;
+    export const buildPwaProject: (projectRoot?: string) => Promise<void>;
+    export const buildProject: (kind: ProjectBuildKind, projectRoot?: string) => Promise<void>;
+}
+declare module "cli-commands-build-project" {
+    import { InheritClass } from "qcobjects";
+    export class CommandHandler extends InheritClass {
+        choiceOption: {
+            [x: string]: any;
+            build_core: () => Promise<void>;
+            build_sdk: () => Promise<void>;
+            build_pwa: () => Promise<void>;
+        };
+        constructor({ switchCommander }: {
+            switchCommander: any;
+        });
+    }
+}
 declare module "cli-commands-build-typescript" {
     import { InheritClass } from "qcobjects";
     export class CommandHandler extends InheritClass {
@@ -169,6 +207,7 @@ declare module "cli-commands" {
     export * as buildEsbuild from "cli-commands-build-esbuild";
     export * as buildFrontendService from "cli-commands-build-frontend-service";
     export * as buildFrontendComponent from "cli-commands-build-frontend-component";
+    export * as buildProject from "cli-commands-build-project";
     export * as lintCommand from "cli-commands-lint";
 }
 declare module "defaultsettings" {

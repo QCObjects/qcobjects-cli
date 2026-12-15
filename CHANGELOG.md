@@ -2,6 +2,13 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.8.0
+
+	- Centralize build governance with build:core, build:sdk and build:pwa
+	  commands operating on the invoking project, including sequential
+	  fail-fast stages, extracted declaration post-build resources, PWA
+	  static/CSS/JS pipelines, external fixtures and command documentation
+
 ## v2.7.20
 
 	- HTTP, HTTP/2 and GAE servers now fail closed on malformed request
