@@ -35,6 +35,7 @@ const node_url_1 = __importDefault(require("node:url"));
 const node_http_1 = __importDefault(require("node:http"));
 const main_file_1 = require("./main-file");
 const common_pipelog_1 = require("./common-pipelog");
+const request_pathname_1 = require("./request-pathname");
 const absolutePath = node_path_1.default.resolve(__dirname, "./");
 const ImportMicroservice = function (microservicePackage) {
     let _ret_;
@@ -275,7 +276,7 @@ class HTTP2Server extends qcobjects_1.InheritClass {
                     request.scriptname = request.pathname.split("/").reverse()[0] || qcobjects_1.CONFIG.get("documentRootFileIndex", "index.html");
                 }
             }
-            this.request.pathname = request.pathname.substr(0, request.pathname.lastIndexOf("/"));
+            this.request.pathname = (0, request_pathname_1.trimRequestPathname)(request.pathname);
             qcobjects_1.logger.debug(common_pipelog_1.PipeLog.pipe(this.request));
             if ((0, qcobjects_1.get)("backendAvailable")) {
                 qcobjects_1.logger.info("Backend Microservices Available...");

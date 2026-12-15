@@ -33,6 +33,7 @@ import URL from "node:url";
 import http from "node:http";
 import { FileDispatcher } from "./main-file";
 import { PipeLog } from "./common-pipelog";
+import { trimRequestPathname } from "./request-pathname";
 
 const absolutePath = path.resolve(__dirname, "./");
 
@@ -323,7 +324,7 @@ export class HTTP2Server extends InheritClass {
       }
 
 
-      this.request.pathname = request.pathname.substr(0, request.pathname.lastIndexOf("/"));
+      this.request.pathname = trimRequestPathname(request.pathname);
 
       logger.debug(PipeLog.pipe(this.request));
 

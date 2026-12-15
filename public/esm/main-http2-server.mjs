@@ -16,6 +16,7 @@ import URL from "node:url";
 import http from "node:http";
 import { FileDispatcher } from "./main-file.mjs";
 import { PipeLog } from "./common-pipelog.mjs";
+import { trimRequestPathname } from "./request-pathname.mjs";
 const absolutePath = path.resolve(__dirname, "./");
 const ImportMicroservice = /* @__PURE__ */ __name(function(microservicePackage) {
   let _ret_;
@@ -293,7 +294,7 @@ Y88b.Y8b88PY88b  d88PY88b. .d88P888 d88P  888Y8b.    Y88b.   Y88b.      X88 \r
           request2.scriptname = request2.pathname.split("/").reverse()[0] || CONFIG.get("documentRootFileIndex", "index.html");
         }
       }
-      this.request.pathname = request2.pathname.substr(0, request2.pathname.lastIndexOf("/"));
+      this.request.pathname = trimRequestPathname(request2.pathname);
       logger.debug(PipeLog.pipe(this.request));
       if (get("backendAvailable")) {
         logger.info("Backend Microservices Available...");
