@@ -33,6 +33,7 @@ Node >=22, npm >=10.
 - **Deno:** `deno.json` + `mod.ts` for Deno compatibility
 - **Entrypoints:** `src/qcobjects-cli.ts` (CLI), `src/qcobjects-http{-2,}-server.ts` (servers), `src/qcobjects-shell.ts`, `src/qcobjects-collab.ts`
 - **Source convention:** Most modules import `qcobjects` at top and use `InheritClass`, `Package()`, `Export()`, `CONFIG`, `logger`, `Component`, `Service`
+- **Runtime framework imports:** `qcobjects` and `qcobjects-sdk` are both installed dependencies and peer dependencies, so the CLI also starts when invoked from the self-hosted Core repository
 - **Plugin autodiscovery:** Scans `dependencies`/`devDependencies` for packages with `qcobjects-lib`, `qcobjects-handler`, `qcobjects-command` keywords
 
 ## Testing
