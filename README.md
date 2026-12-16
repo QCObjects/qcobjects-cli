@@ -107,6 +107,7 @@ them.
 | [`build:esbuild`](#buildesbuild) | `build:esb` | Builds CJS, ESM and browser bundles with esbuild |
 | [`build:frontend-service`](#buildfrontend-service-configfile) | `build:fs` | Builds a frontend service package for npm |
 | [`build:frontend-component`](#buildfrontend-component-configfile) | `build:fc` | Builds a frontend component package for npm |
+| [`github:release`](#githubrelease-tag) | — | Synchronizes a GitHub Release with an annotated tag and its npm provenance |
 | [`publish:static`](#publishstatic-source-dest) | — | Copies a directory tree to a destination |
 | [`lint`](#lint-targets) | — | Lints JS/TS files with QCObjects' built-in ESLint rules |
 | [`jira`](#jira-subcommand) | — | Reads the issue list from Jira Cloud |
@@ -441,6 +442,43 @@ The credentials are read from the `jira` section of your `config.json`:
 > The four flags above are accepted by the command, but the `issues`
 > sub-command currently reads its credentials from `config.json`.
 
+### `github:release [tag]`
+
+Synchronizes GitHub Release metadata with an existing annotated version tag and
+its published npm artifact. It does not bump versions, push tags, or republish
+npm packages.
+
+```shell
+qcobjects github:release v2.9.0
+```
+
+With no `[tag]`, the command uses `GITHUB_REF_NAME` when set, otherwise the
+annotated tag at the current `HEAD`. The command requires `GH_TOKEN` (or the
+GitHub CLI's existing authentication) and uses `GITHUB_REPOSITORY` when set;
+otherwise it discovers the repository from the current checkout.
+
+Validation is fail-closed:
+
+- the tag must be annotated and resolve to a full commit SHA;
+- tag pushes require that SHA to equal current `main` HEAD;
+- manual/backfill runs require it to be an ancestor of `main`;
+- `package.json` at the tagged commit must match the tag version;
+- the exact version must exist in npm and its provenance must attest the same
+  `refs/tags/<tag>` and full commit SHA;
+- an existing GitHub Release is a no-op only when `target_commitish` already
+  matches that SHA; a different target is an error, never an overwrite.
+
+Release notes come from the annotated tag body. `-beta` tags are marked as
+prereleases; other tag suffixes retain the normal GitHub Release state. The CLI
+package itself invokes `node ./scripts/github-release.cjs` directly. Core, SDK,
+and app-template manifests delegate with `"github:release":
+"qcobjects github:release"`, keeping this operational governance in the CLI
+without invoking the CLI through itself.
+
+In `npmpublish.yml`, `release-metadata` runs only after successful `publish-npm`.
+Manual `workflow_dispatch` skips build/publication and validates the existing
+npm artifact before creating metadata, so backfills never republish.
+
 ### Versioning
 
 Version management is handled through the `VERSION` file at the project root.
@@ -636,6 +674,7 @@ Commands:
   build:fs <configFile>                            Alias for build:frontend-service - Builds a QCObjects frontend service package
   build:frontend-component [options] <configFile>  Builds a QCObjects frontend component package (types + CJS + ESM + browser + assets)
   build:fc [options] <configFile>                  Alias for build:frontend-component - Builds a QCObjects frontend component package
+  github:release [tag]                             Synchronizes a GitHub Release with an annotated tag and its npm provenance
   lint [options] [targets...]                      Lints JS/TS files using built-in QCObjects settings. Default target: src/**/*.ts
   publish [options] <appname>                      Publishes an app with <appname>
   upgrade-to-enterprise                            Upgrades to QCObjects Enterprise Edition
