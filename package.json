@@ -82,6 +82,7 @@
     "src/",
     "spec/",
     "docs/",
+    "scripts/github-release.cjs",
     "mod.ts",
     "deno.json",
     "build-esbuild-esm.js",
@@ -101,6 +102,7 @@
   "license": "MIT",
   "scripts": {
     "build": "npm run build:ts-types && npm run build:ts && npm run build:esbuild",
+    "github:release": "node ./scripts/github-release.cjs",
     "build:ts": "npm test && node ./transpile.js tsconfig.json",
     "build:ts-types": "node ./transpile.js tsconfig.d.json",
     "build:browser": "npm run build:esbuild",

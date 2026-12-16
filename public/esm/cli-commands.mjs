@@ -6,6 +6,7 @@ import * as buildEsbuild from "./cli-commands-build-esbuild.mjs";
 import * as buildFrontendService from "./cli-commands-build-frontend-service.mjs";
 import * as buildFrontendComponent from "./cli-commands-build-frontend-component.mjs";
 import * as buildProject from "./cli-commands-build-project.mjs";
+import * as githubRelease from "./cli-commands-github-release.mjs";
 import * as lintCommand from "./cli-commands-lint.mjs";
 export {
   buildEsbuild,
@@ -13,6 +14,7 @@ export {
   buildFrontendService,
   buildProject,
   buildTypescript,
+  githubRelease,
   jiraCommand,
   lintCommand,
   publishStatic,

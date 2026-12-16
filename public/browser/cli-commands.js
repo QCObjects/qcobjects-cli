@@ -34,6 +34,7 @@ var global = (() => {
     buildFrontendService: () => buildFrontendService,
     buildProject: () => buildProject,
     buildTypescript: () => buildTypescript,
+    githubRelease: () => githubRelease,
     jiraCommand: () => jiraCommand,
     lintCommand: () => lintCommand,
     publishStatic: () => publishStatic,
@@ -47,6 +48,7 @@ var global = (() => {
   var buildFrontendService = __toESM(require("./cli-commands-build-frontend-service"));
   var buildFrontendComponent = __toESM(require("./cli-commands-build-frontend-component"));
   var buildProject = __toESM(require("./cli-commands-build-project"));
+  var githubRelease = __toESM(require("./cli-commands-github-release"));
   var lintCommand = __toESM(require("./cli-commands-lint"));
   return __toCommonJS(cli_commands_exports);
 })();
