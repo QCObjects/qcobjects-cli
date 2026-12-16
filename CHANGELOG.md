@@ -2,6 +2,12 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.9.2
+
+	- Extend bounded registry and provenance retries to approximately ten
+	  minutes so release metadata waits for npm propagation without weakening
+	  tag, package, main, or attestation validation
+
 ## v2.9.1
 
 	- Validate published versions through the direct registry metadata endpoint
