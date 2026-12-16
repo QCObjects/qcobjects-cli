@@ -27,7 +27,7 @@ const wait = (milliseconds: number): void => {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 };
 
-const retry = async <T>(operation: () => T | Promise<T>, attempts = 12): Promise<T> => {
+const retry = async <T>(operation: () => T | Promise<T>, attempts = 60): Promise<T> => {
   let lastError: any;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {

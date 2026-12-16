@@ -13,7 +13,7 @@ const defaultFetchJson = /* @__PURE__ */ __name(async (url) => {
 const wait = /* @__PURE__ */ __name((milliseconds) => {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 }, "wait");
-const retry = /* @__PURE__ */ __name(async (operation, attempts = 12) => {
+const retry = /* @__PURE__ */ __name(async (operation, attempts = 60) => {
   let lastError;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
