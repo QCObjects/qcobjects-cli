@@ -14,7 +14,7 @@ const defaultFetchJson = async (url) => {
 const wait = (milliseconds) => {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 };
-const retry = async (operation, attempts = 6) => {
+const retry = async (operation, attempts = 12) => {
     let lastError;
     for (let attempt = 1; attempt <= attempts; attempt++) {
         try {
@@ -23,7 +23,7 @@ const retry = async (operation, attempts = 6) => {
         catch (error) {
             lastError = error;
             if (attempt < attempts) {
-                wait(5000);
+                wait(10000);
             }
         }
     }
@@ -78,9 +78,9 @@ const runGithubRelease = async (options = {}) => {
     if (packageJson.version !== packageVersion) {
         throw new Error(`Tag ${tag} declares version ${packageVersion}, but package.json at ${commit} declares ${packageJson.version}.`);
     }
-    const registryVersion = await retry(() => exec("npm", ["view", `${packageName}@${packageVersion}`, "version"]));
-    if (registryVersion !== packageVersion) {
-        throw new Error(`npm view ${packageName}@${packageVersion} returned ${registryVersion || "an empty version"}.`);
+    const registryMetadata = await retry(() => fetchJson(`https://registry.npmjs.org/${packageName}/${packageVersion}`));
+    if (registryMetadata.version !== packageVersion) {
+        throw new Error(`Registry metadata for ${packageName}@${packageVersion} reports ${registryMetadata.version || "an empty version"}.`);
     }
     const attestations = await retry(() => fetchJson(`https://registry.npmjs.org/-/npm/v1/attestations/${packageName}@${packageVersion}`));
     const provenanceCommits = new Set();

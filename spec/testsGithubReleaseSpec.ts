@@ -50,6 +50,9 @@ const makeHarness = (options: HarnessOptions = {}) => {
   };
 
   const fetchJson = async (url: string) => {
+    if (!url.includes("/-/npm/v1/attestations/")) {
+      return { version: options.registryVersion || "2.9.0" };
+    }
     const payload = Buffer.from(JSON.stringify({
       predicateType: "https://slsa.dev/provenance/v1",
       predicate: {
@@ -159,7 +162,7 @@ describe("github:release", () => {
 
   it("rejects a registry version that differs from the tag", async () => {
     const { result } = run({ registryVersion: "2.8.0" });
-    await expectAsync(result).toBeRejectedWithError(/npm view qcobjects@2.9.0 returned 2.8.0/);
+    await expectAsync(result).toBeRejectedWithError(/Registry metadata for qcobjects@2.9.0 reports 2.8.0/);
   });
 
   it("rejects npm provenance for a different commit", async () => {
