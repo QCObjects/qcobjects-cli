@@ -464,8 +464,9 @@ Validation is fail-closed:
 - manual/backfill runs require it to be an ancestor of `main`;
 - `package.json` at the tagged commit must match the tag version;
 - the exact version must exist in npm (checked through the direct
-  registry-version metadata endpoint with bounded retries) and its provenance
-  must attest the same `refs/tags/<tag>` and full commit SHA;
+  registry-version metadata endpoint with bounded retries of up to about ten
+  minutes) and its provenance must attest the same `refs/tags/<tag>` and full
+  commit SHA;
 - an existing GitHub Release is a no-op only when `target_commitish` already
   matches that SHA; a different target is an error, never an overwrite.
 

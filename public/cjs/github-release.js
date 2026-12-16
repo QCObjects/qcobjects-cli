@@ -14,7 +14,7 @@ const defaultFetchJson = async (url) => {
 const wait = (milliseconds) => {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 };
-const retry = async (operation, attempts = 12) => {
+const retry = async (operation, attempts = 60) => {
     let lastError;
     for (let attempt = 1; attempt <= attempts; attempt++) {
         try {
