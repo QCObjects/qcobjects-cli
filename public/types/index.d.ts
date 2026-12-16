@@ -119,6 +119,30 @@ declare module "cli-commands-build-typescript" {
         });
     }
 }
+declare module "github-release" {
+    export type ReleaseCommand = (command: string, args: string[]) => string;
+    export type FetchJson = (url: string) => Promise<any>;
+    export type GithubReleaseOptions = {
+        tag?: string;
+        cwd?: string;
+        env?: NodeJS.ProcessEnv;
+        exec?: ReleaseCommand;
+        fetchJson?: FetchJson;
+    };
+    export const runGithubRelease: (options?: GithubReleaseOptions) => Promise<string>;
+}
+declare module "cli-commands-github-release" {
+    import { InheritClass } from "qcobjects";
+    export class CommandHandler extends InheritClass {
+        choiceOption: {
+            [x: string]: any;
+            github_release: (tag?: string) => Promise<void>;
+        };
+        constructor({ switchCommander }: {
+            switchCommander: any;
+        });
+    }
+}
 declare module "client_services" {
     import { Service } from "qcobjects";
     export class JiraCloud extends Service {
@@ -208,6 +232,7 @@ declare module "cli-commands" {
     export * as buildFrontendService from "cli-commands-build-frontend-service";
     export * as buildFrontendComponent from "cli-commands-build-frontend-component";
     export * as buildProject from "cli-commands-build-project";
+    export * as githubRelease from "cli-commands-github-release";
     export * as lintCommand from "cli-commands-lint";
 }
 declare module "defaultsettings" {

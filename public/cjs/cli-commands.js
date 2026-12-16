@@ -54,7 +54,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.lintCommand = exports.buildProject = exports.buildFrontendComponent = exports.buildFrontendService = exports.buildEsbuild = exports.buildTypescript = exports.publishStatic = exports.jiraCommand = exports.versionCommand = void 0;
+exports.lintCommand = exports.githubRelease = exports.buildProject = exports.buildFrontendComponent = exports.buildFrontendService = exports.buildEsbuild = exports.buildTypescript = exports.publishStatic = exports.jiraCommand = exports.versionCommand = void 0;
 // plugin commands here
 exports.versionCommand = __importStar(require("./cli-commands-version"));
 exports.jiraCommand = __importStar(require("./cli-commands-jira"));
@@ -64,5 +64,6 @@ exports.buildEsbuild = __importStar(require("./cli-commands-build-esbuild"));
 exports.buildFrontendService = __importStar(require("./cli-commands-build-frontend-service"));
 exports.buildFrontendComponent = __importStar(require("./cli-commands-build-frontend-component"));
 exports.buildProject = __importStar(require("./cli-commands-build-project"));
+exports.githubRelease = __importStar(require("./cli-commands-github-release"));
 exports.lintCommand = __importStar(require("./cli-commands-lint"));
 //# sourceMappingURL=cli-commands.js.map

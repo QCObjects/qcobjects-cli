@@ -31,4 +31,5 @@ export * as buildEsbuild from "./cli-commands-build-esbuild";
 export * as buildFrontendService from "./cli-commands-build-frontend-service";
 export * as buildFrontendComponent from "./cli-commands-build-frontend-component";
 export * as buildProject from "./cli-commands-build-project";
+export * as githubRelease from "./cli-commands-github-release";
 export * as lintCommand from "./cli-commands-lint";
