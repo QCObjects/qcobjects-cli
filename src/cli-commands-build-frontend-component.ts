@@ -8,7 +8,13 @@
 import path from "node:path";
 import fs from "node:fs/promises";
 import fsSync from "node:fs";
+import ts from "typescript";
 import { Package, InheritClass, logger } from "qcobjects";
+import {
+  collectTypeScriptDiagnostics,
+  hasTypeScriptErrors,
+  reportTypeScriptDiagnostics
+} from "./typescript-diagnostics";
 
 type FrontendComponentBuildOptions = {
   assets?: string;
@@ -70,13 +76,12 @@ export class CommandHandler extends InheritClass {
           const configPath = path.resolve(packageRoot, configFile);
 
           // Parse the tsconfig file
-          const ts = require("typescript");
           const parsedCommandLine = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
             ...ts.sys,
-            onUnRecoverableConfigFileDiagnostic: (diagnostic: any) => {
+            onUnRecoverableConfigFileDiagnostic: (diagnostic: ts.Diagnostic) => {
               logger.warn(ts.formatDiagnostic(diagnostic, {
                 getCanonicalFileName: (fileName: string) => fileName,
-                getCurrentDirectory: ts.sys.getCurrentDirectory,
+                getCurrentDirectory: () => ts.sys.getCurrentDirectory(),
                 getNewLine: () => ts.sys.newLine,
               }));
               process.exit(1);
@@ -110,19 +115,14 @@ export class CommandHandler extends InheritClass {
           });
 
           const emitResult = program.emit();
-          const allDiagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
+          const allDiagnostics = collectTypeScriptDiagnostics(program, emitResult, parsedCommandLine.errors);
+          reportTypeScriptDiagnostics(
+            allDiagnostics,
+            message => logger.error(message),
+            message => logger.warn(message)
+          );
 
-          allDiagnostics.forEach((diagnostic: any) => {
-            if (diagnostic.file && diagnostic.start) {
-              const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-              const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-              logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-            } else {
-              logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-            }
-          });
-
-          if (emitResult.emitSkipped) {
+          if (hasTypeScriptErrors(allDiagnostics, emitResult.emitSkipped)) {
             logger.error("[build:frontend-component] TypeScript compilation failed");
             process.exit(1);
           }
@@ -199,20 +199,16 @@ export class CommandHandler extends InheritClass {
           });
 
           const dtsResult = dtsProgram.emit();
-          const dtsDiagnostics = ts.getPreEmitDiagnostics(dtsProgram).concat(dtsResult.diagnostics);
+          const dtsDiagnostics = collectTypeScriptDiagnostics(dtsProgram, dtsResult);
+          reportTypeScriptDiagnostics(
+            dtsDiagnostics,
+            message => logger.error(message),
+            message => logger.warn(message)
+          );
 
-          dtsDiagnostics.forEach((diagnostic: any) => {
-            if (diagnostic.file && diagnostic.start) {
-              const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-              const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-              logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-            } else {
-              logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-            }
-          });
-
-          if (dtsResult.emitSkipped) {
-            logger.warn("[build:frontend-component] Type declaration generation had errors");
+          if (hasTypeScriptErrors(dtsDiagnostics, dtsResult.emitSkipped)) {
+            logger.error("[build:frontend-component] Type declaration generation failed");
+            process.exit(1);
           } else {
             logger.info("[build:frontend-component] Type declarations generated");
           }

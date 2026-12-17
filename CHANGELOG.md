@@ -2,6 +2,14 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.9.3
+
+	- Fail TypeScript builds on configuration, pre-emit and emit Error
+	  diagnostics, including frontend declaration generation, instead of
+	  relying only on emitSkipped and accidentally reporting success
+	- Add valid/invalid command regressions and a packed-consumer CI/publish
+	  gate with skipLibCheck disabled and packed CJS exit-code smoke checks
+
 ## v2.9.2
 
 	- Extend bounded registry and provenance retries to approximately ten

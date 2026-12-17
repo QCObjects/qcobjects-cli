@@ -12,7 +12,9 @@ exports.CommandHandler = void 0;
 const node_path_1 = __importDefault(require("node:path"));
 const promises_1 = __importDefault(require("node:fs/promises"));
 const node_fs_1 = __importDefault(require("node:fs"));
+const typescript_1 = __importDefault(require("typescript"));
 const qcobjects_1 = require("qcobjects");
+const typescript_diagnostics_1 = require("./typescript-diagnostics");
 const DEFAULT_GLOBAL_NAME = "QCObjectsComponent";
 const ALWAYS_EXTERNAL = ["qcobjects", "qcobjects-sdk"];
 const readPackageJson = (packageRoot) => {
@@ -58,14 +60,13 @@ class CommandHandler extends qcobjects_1.InheritClass {
                     // Resolve the path to the tsconfig file
                     const configPath = node_path_1.default.resolve(packageRoot, configFile);
                     // Parse the tsconfig file
-                    const ts = require("typescript");
-                    const parsedCommandLine = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
-                        ...ts.sys,
+                    const parsedCommandLine = typescript_1.default.getParsedCommandLineOfConfigFile(configPath, {}, {
+                        ...typescript_1.default.sys,
                         onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
-                            qcobjects_1.logger.warn(ts.formatDiagnostic(diagnostic, {
+                            qcobjects_1.logger.warn(typescript_1.default.formatDiagnostic(diagnostic, {
                                 getCanonicalFileName: (fileName) => fileName,
-                                getCurrentDirectory: ts.sys.getCurrentDirectory,
-                                getNewLine: () => ts.sys.newLine,
+                                getCurrentDirectory: () => typescript_1.default.sys.getCurrentDirectory(),
+                                getNewLine: () => typescript_1.default.sys.newLine,
                             }));
                             process.exit(1);
                         }
@@ -87,23 +88,14 @@ class CommandHandler extends qcobjects_1.InheritClass {
                     const external = Array.from(new Set([...ALWAYS_EXTERNAL, ...peerDependencies]));
                     // Step 1: Compile TypeScript to CJS
                     qcobjects_1.logger.info("[build:frontend-component] Compiling TypeScript...");
-                    const program = ts.createProgram({
+                    const program = typescript_1.default.createProgram({
                         rootNames: parsedCommandLine.fileNames,
                         options: parsedCommandLine.options,
                     });
                     const emitResult = program.emit();
-                    const allDiagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
-                    allDiagnostics.forEach((diagnostic) => {
-                        if (diagnostic.file && diagnostic.start) {
-                            const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-                            const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-                            qcobjects_1.logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-                        }
-                        else {
-                            qcobjects_1.logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-                        }
-                    });
-                    if (emitResult.emitSkipped) {
+                    const allDiagnostics = (0, typescript_diagnostics_1.collectTypeScriptDiagnostics)(program, emitResult, parsedCommandLine.errors);
+                    (0, typescript_diagnostics_1.reportTypeScriptDiagnostics)(allDiagnostics, message => qcobjects_1.logger.error(message), message => qcobjects_1.logger.warn(message));
+                    if ((0, typescript_diagnostics_1.hasTypeScriptErrors)(allDiagnostics, emitResult.emitSkipped)) {
                         qcobjects_1.logger.error("[build:frontend-component] TypeScript compilation failed");
                         process.exit(1);
                     }
@@ -160,24 +152,16 @@ class CommandHandler extends qcobjects_1.InheritClass {
                         outDir: "public/types",
                         rootDir,
                     };
-                    const dtsProgram = ts.createProgram({
+                    const dtsProgram = typescript_1.default.createProgram({
                         rootNames: parsedCommandLine.fileNames,
                         options: dtsConfig,
                     });
                     const dtsResult = dtsProgram.emit();
-                    const dtsDiagnostics = ts.getPreEmitDiagnostics(dtsProgram).concat(dtsResult.diagnostics);
-                    dtsDiagnostics.forEach((diagnostic) => {
-                        if (diagnostic.file && diagnostic.start) {
-                            const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-                            const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-                            qcobjects_1.logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-                        }
-                        else {
-                            qcobjects_1.logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-                        }
-                    });
-                    if (dtsResult.emitSkipped) {
-                        qcobjects_1.logger.warn("[build:frontend-component] Type declaration generation had errors");
+                    const dtsDiagnostics = (0, typescript_diagnostics_1.collectTypeScriptDiagnostics)(dtsProgram, dtsResult);
+                    (0, typescript_diagnostics_1.reportTypeScriptDiagnostics)(dtsDiagnostics, message => qcobjects_1.logger.error(message), message => qcobjects_1.logger.warn(message));
+                    if ((0, typescript_diagnostics_1.hasTypeScriptErrors)(dtsDiagnostics, dtsResult.emitSkipped)) {
+                        qcobjects_1.logger.error("[build:frontend-component] Type declaration generation failed");
+                        process.exit(1);
                     }
                     else {
                         qcobjects_1.logger.info("[build:frontend-component] Type declarations generated");
