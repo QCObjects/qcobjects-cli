@@ -4,6 +4,7 @@
 > ([docs](https://qcobjects.github.io/product-specs/)).
 >
 > ![logo](https://qcobjects.dev/qcobjects_01.png)
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FQCObjects%2Fqcobjects-cli.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2FQCObjects%2Fqcobjects-cli?ref=badge_shield)
 
 The QCObjects CLI is the command line companion of the
 [QCObjects framework](https://qcobjects.dev). It scaffolds applications, compiles
@@ -705,3 +706,6 @@ Use:
 
 MIT — see [LICENSE.txt](LICENSE.txt). Security reports are handled as described
 in [SECURITY.md](SECURITY.md).
+
+
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FQCObjects%2Fqcobjects-cli.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2FQCObjects%2Fqcobjects-cli?ref=badge_large)
