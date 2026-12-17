@@ -35,7 +35,9 @@ var global = (() => {
   var import_node_path = __toESM(require("node:path"));
   var import_promises = __toESM(require("node:fs/promises"));
   var import_node_fs = __toESM(require("node:fs"));
+  var import_typescript = __toESM(require("typescript"));
   var import_qcobjects = require("qcobjects");
+  var import_typescript_diagnostics = require("./typescript-diagnostics");
   const DEFAULT_GLOBAL_NAME = "QCObjectsComponent";
   const ALWAYS_EXTERNAL = ["qcobjects", "qcobjects-sdk"];
   const readPackageJson = /* @__PURE__ */ __name((packageRoot) => {
@@ -82,14 +84,13 @@ var global = (() => {
             const packageRoot = process.cwd();
             import_qcobjects.logger.info(`[build:frontend-component] Building frontend component package with config: ${configFile}...`);
             const configPath = import_node_path.default.resolve(packageRoot, configFile);
-            const ts = require("typescript");
-            const parsedCommandLine = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
-              ...ts.sys,
+            const parsedCommandLine = import_typescript.default.getParsedCommandLineOfConfigFile(configPath, {}, {
+              ...import_typescript.default.sys,
               onUnRecoverableConfigFileDiagnostic: /* @__PURE__ */ __name((diagnostic) => {
-                import_qcobjects.logger.warn(ts.formatDiagnostic(diagnostic, {
+                import_qcobjects.logger.warn(import_typescript.default.formatDiagnostic(diagnostic, {
                   getCanonicalFileName: /* @__PURE__ */ __name((fileName) => fileName, "getCanonicalFileName"),
-                  getCurrentDirectory: ts.sys.getCurrentDirectory,
-                  getNewLine: /* @__PURE__ */ __name(() => ts.sys.newLine, "getNewLine")
+                  getCurrentDirectory: /* @__PURE__ */ __name(() => import_typescript.default.sys.getCurrentDirectory(), "getCurrentDirectory"),
+                  getNewLine: /* @__PURE__ */ __name(() => import_typescript.default.sys.newLine, "getNewLine")
                 }));
                 process.exit(1);
               }, "onUnRecoverableConfigFileDiagnostic")
@@ -108,22 +109,18 @@ var global = (() => {
             const peerDependencies = Object.keys(packageJson.peerDependencies || {});
             const external = Array.from(/* @__PURE__ */ new Set([...ALWAYS_EXTERNAL, ...peerDependencies]));
             import_qcobjects.logger.info("[build:frontend-component] Compiling TypeScript...");
-            const program = ts.createProgram({
+            const program = import_typescript.default.createProgram({
               rootNames: parsedCommandLine.fileNames,
               options: parsedCommandLine.options
             });
             const emitResult = program.emit();
-            const allDiagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
-            allDiagnostics.forEach((diagnostic) => {
-              if (diagnostic.file && diagnostic.start) {
-                const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-                const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-                import_qcobjects.logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-              } else {
-                import_qcobjects.logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-              }
-            });
-            if (emitResult.emitSkipped) {
+            const allDiagnostics = (0, import_typescript_diagnostics.collectTypeScriptDiagnostics)(program, emitResult, parsedCommandLine.errors);
+            (0, import_typescript_diagnostics.reportTypeScriptDiagnostics)(
+              allDiagnostics,
+              (message) => import_qcobjects.logger.error(message),
+              (message) => import_qcobjects.logger.warn(message)
+            );
+            if ((0, import_typescript_diagnostics.hasTypeScriptErrors)(allDiagnostics, emitResult.emitSkipped)) {
               import_qcobjects.logger.error("[build:frontend-component] TypeScript compilation failed");
               process.exit(1);
             }
@@ -183,23 +180,20 @@ var global = (() => {
               outDir: "public/types",
               rootDir
             };
-            const dtsProgram = ts.createProgram({
+            const dtsProgram = import_typescript.default.createProgram({
               rootNames: parsedCommandLine.fileNames,
               options: dtsConfig
             });
             const dtsResult = dtsProgram.emit();
-            const dtsDiagnostics = ts.getPreEmitDiagnostics(dtsProgram).concat(dtsResult.diagnostics);
-            dtsDiagnostics.forEach((diagnostic) => {
-              if (diagnostic.file && diagnostic.start) {
-                const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-                const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-                import_qcobjects.logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-              } else {
-                import_qcobjects.logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-              }
-            });
-            if (dtsResult.emitSkipped) {
-              import_qcobjects.logger.warn("[build:frontend-component] Type declaration generation had errors");
+            const dtsDiagnostics = (0, import_typescript_diagnostics.collectTypeScriptDiagnostics)(dtsProgram, dtsResult);
+            (0, import_typescript_diagnostics.reportTypeScriptDiagnostics)(
+              dtsDiagnostics,
+              (message) => import_qcobjects.logger.error(message),
+              (message) => import_qcobjects.logger.warn(message)
+            );
+            if ((0, import_typescript_diagnostics.hasTypeScriptErrors)(dtsDiagnostics, dtsResult.emitSkipped)) {
+              import_qcobjects.logger.error("[build:frontend-component] Type declaration generation failed");
+              process.exit(1);
             } else {
               import_qcobjects.logger.info("[build:frontend-component] Type declarations generated");
             }

@@ -28,6 +28,7 @@ exports.CommandHandler = void 0;
 const node_path_1 = __importDefault(require("node:path"));
 const typescript_1 = __importDefault(require("typescript"));
 const qcobjects_1 = require("qcobjects");
+const typescript_diagnostics_1 = require("./typescript-diagnostics");
 class CommandHandler extends qcobjects_1.InheritClass {
     choiceOption;
     constructor({ switchCommander }) {
@@ -44,14 +45,14 @@ class CommandHandler extends qcobjects_1.InheritClass {
                         onUnRecoverableConfigFileDiagnostic: diagnostic => {
                             qcobjects_1.logger.warn(typescript_1.default.formatDiagnostic(diagnostic, {
                                 getCanonicalFileName: (fileName) => fileName,
-                                getCurrentDirectory: typescript_1.default.sys.getCurrentDirectory,
+                                getCurrentDirectory: () => typescript_1.default.sys.getCurrentDirectory(),
                                 getNewLine: () => typescript_1.default.sys.newLine,
                             }));
                             process.exit(1);
                         }
                     });
                     if (!parsedCommandLine) {
-                        qcobjects_1.logger.warn('Failed to parse tsconfig file');
+                        qcobjects_1.logger.warn("Failed to parse tsconfig file");
                         process.exit(1);
                     }
                     // Create a program with the parsed settings
@@ -61,26 +62,17 @@ class CommandHandler extends qcobjects_1.InheritClass {
                     });
                     // Emit the compiled files
                     const emitResult = program.emit();
-                    // Report any diagnostics (errors or warnings)
-                    const allDiagnostics = typescript_1.default.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
-                    allDiagnostics.forEach(diagnostic => {
-                        if (diagnostic.file && diagnostic.start) {
-                            const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-                            const message = typescript_1.default.flattenDiagnosticMessageText(diagnostic.messageText, '\n');
-                            qcobjects_1.logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-                        }
-                        else {
-                            qcobjects_1.logger.warn(typescript_1.default.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
-                        }
-                    });
+                    // Report diagnostics with their real severity, including config errors.
+                    const allDiagnostics = (0, typescript_diagnostics_1.collectTypeScriptDiagnostics)(program, emitResult, parsedCommandLine.errors);
+                    (0, typescript_diagnostics_1.reportTypeScriptDiagnostics)(allDiagnostics, message => qcobjects_1.logger.error(message), message => qcobjects_1.logger.warn(message));
                     // Check if any files were emitted
                     const emittedFiles = emitResult.emittedFiles || [];
                     if (emittedFiles.length > 0) {
-                        qcobjects_1.logger.info('Emitted files:');
+                        qcobjects_1.logger.info("Emitted files:");
                         emittedFiles.forEach(file => qcobjects_1.logger.info(file));
                     }
                     // Exit with an appropriate code
-                    const exitCode = emitResult.emitSkipped ? 1 : 0;
+                    const exitCode = (0, typescript_diagnostics_1.hasTypeScriptErrors)(allDiagnostics, emitResult.emitSkipped) ? 1 : 0;
                     qcobjects_1.logger.info(`Process completed with code '${exitCode}'.`);
                     if (exitCode !== 0) {
                         process.exit(exitCode);

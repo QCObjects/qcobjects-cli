@@ -23,6 +23,11 @@
 import path from "node:path";
 import ts from "typescript";
 import { Package, InheritClass, logger } from "qcobjects";
+import {
+  collectTypeScriptDiagnostics,
+  hasTypeScriptErrors,
+  reportTypeScriptDiagnostics
+} from "./typescript-diagnostics";
 
 export class CommandHandler extends InheritClass {
   choiceOption: {
@@ -48,7 +53,7 @@ export class CommandHandler extends InheritClass {
             onUnRecoverableConfigFileDiagnostic: diagnostic => {
               logger.warn(ts.formatDiagnostic(diagnostic, {
                 getCanonicalFileName: (fileName) => fileName,
-                getCurrentDirectory: ts.sys.getCurrentDirectory,
+                getCurrentDirectory: () => ts.sys.getCurrentDirectory(),
                 getNewLine: () => ts.sys.newLine,
               }));
               process.exit(1);
@@ -56,7 +61,7 @@ export class CommandHandler extends InheritClass {
           });
 
           if (!parsedCommandLine) {
-            logger.warn('Failed to parse tsconfig file');
+            logger.warn("Failed to parse tsconfig file");
             process.exit(1);
           }
 
@@ -69,28 +74,23 @@ export class CommandHandler extends InheritClass {
           // Emit the compiled files
           const emitResult = program.emit();
 
-          // Report any diagnostics (errors or warnings)
-          const allDiagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
-
-          allDiagnostics.forEach(diagnostic => {
-            if (diagnostic.file && diagnostic.start) {
-              const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-              const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n');
-              logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-            } else {
-              logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
-            }
-          });
+          // Report diagnostics with their real severity, including config errors.
+          const allDiagnostics = collectTypeScriptDiagnostics(program, emitResult, parsedCommandLine.errors);
+          reportTypeScriptDiagnostics(
+            allDiagnostics,
+            message => logger.error(message),
+            message => logger.warn(message)
+          );
 
           // Check if any files were emitted
           const emittedFiles = emitResult.emittedFiles || [];
           if (emittedFiles.length > 0) {
-            logger.info('Emitted files:');
+            logger.info("Emitted files:");
             emittedFiles.forEach(file => logger.info(file));
           }
 
           // Exit with an appropriate code
-          const exitCode = emitResult.emitSkipped ? 1 : 0;
+          const exitCode = hasTypeScriptErrors(allDiagnostics, emitResult.emitSkipped) ? 1 : 0;
           logger.info(`Process completed with code '${exitCode}'.`);
           if (exitCode !== 0) {
             process.exit(exitCode);

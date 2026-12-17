@@ -35,6 +35,7 @@ var global = (() => {
   var import_node_path = __toESM(require("node:path"));
   var import_typescript = __toESM(require("typescript"));
   var import_qcobjects = require("qcobjects");
+  var import_typescript_diagnostics = require("./typescript-diagnostics");
   class CommandHandler extends import_qcobjects.InheritClass {
     static {
       __name(this, "CommandHandler");
@@ -54,7 +55,7 @@ var global = (() => {
               onUnRecoverableConfigFileDiagnostic: /* @__PURE__ */ __name((diagnostic) => {
                 import_qcobjects.logger.warn(import_typescript.default.formatDiagnostic(diagnostic, {
                   getCanonicalFileName: /* @__PURE__ */ __name((fileName) => fileName, "getCanonicalFileName"),
-                  getCurrentDirectory: import_typescript.default.sys.getCurrentDirectory,
+                  getCurrentDirectory: /* @__PURE__ */ __name(() => import_typescript.default.sys.getCurrentDirectory(), "getCurrentDirectory"),
                   getNewLine: /* @__PURE__ */ __name(() => import_typescript.default.sys.newLine, "getNewLine")
                 }));
                 process.exit(1);
@@ -69,22 +70,18 @@ var global = (() => {
               options: parsedCommandLine.options
             });
             const emitResult = program.emit();
-            const allDiagnostics = import_typescript.default.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
-            allDiagnostics.forEach((diagnostic) => {
-              if (diagnostic.file && diagnostic.start) {
-                const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-                const message = import_typescript.default.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-                import_qcobjects.logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-              } else {
-                import_qcobjects.logger.warn(import_typescript.default.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-              }
-            });
+            const allDiagnostics = (0, import_typescript_diagnostics.collectTypeScriptDiagnostics)(program, emitResult, parsedCommandLine.errors);
+            (0, import_typescript_diagnostics.reportTypeScriptDiagnostics)(
+              allDiagnostics,
+              (message) => import_qcobjects.logger.error(message),
+              (message) => import_qcobjects.logger.warn(message)
+            );
             const emittedFiles = emitResult.emittedFiles || [];
             if (emittedFiles.length > 0) {
               import_qcobjects.logger.info("Emitted files:");
               emittedFiles.forEach((file) => import_qcobjects.logger.info(file));
             }
-            const exitCode = emitResult.emitSkipped ? 1 : 0;
+            const exitCode = (0, import_typescript_diagnostics.hasTypeScriptErrors)(allDiagnostics, emitResult.emitSkipped) ? 1 : 0;
             import_qcobjects.logger.info(`Process completed with code '${exitCode}'.`);
             if (exitCode !== 0) {
               process.exit(exitCode);
