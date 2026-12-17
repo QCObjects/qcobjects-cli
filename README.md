@@ -229,6 +229,16 @@ qcobjects build:typescript tsconfig.json
 
 Alias: `build:ts`.
 
+Configuration errors, TypeScript `Error` diagnostics, and skipped emission exit
+nonzero. Warning-only diagnostics remain visible without failing the build.
+
+For this repository, `npm run test:consumer-types` verifies the built package
+from a temporary consumer. Run it after `npm run build`; it packs the local
+artifacts, installs that tarball without repository `paths` mappings, and runs
+TypeScript with `skipLibCheck: false`. It also verifies that the packed CJS
+`build:typescript` handler rejects invalid source and accepts valid source. The
+probe does not publish the package.
+
 ### `build:core`
 
 Runs the canonical QCObjects Core pipeline from the **current working
@@ -362,6 +372,8 @@ Both frontend builds:
 - compile TypeScript, then bundle with esbuild into `public/cjs/index.cjs`,
   `public/esm/index.mjs` and `public/browser/index.js`
 - generate type declarations in `public/types/index.d.ts`
+- fail on TypeScript `Error` diagnostics or skipped emission during compilation
+  and declaration generation, before a later stage can report success
 - keep `qcobjects` (and every declared peer dependency) **external** — the package never
   bundles the framework, the consuming app does
 - `build:frontend-component` additionally copies the assets directory into

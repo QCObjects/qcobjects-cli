@@ -8,12 +8,19 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import fsSync from "node:fs";
 import { execSync } from "node:child_process";
+import esbuild, { BuildOptions } from "esbuild";
+import ts from "typescript";
 import { Package, InheritClass, logger } from "qcobjects";
+import {
+  collectTypeScriptDiagnostics,
+  hasTypeScriptErrors,
+  reportTypeScriptDiagnostics
+} from "./typescript-diagnostics";
 
 export class CommandHandler extends InheritClass {
   choiceOption: {
     [x: string]: any;
-    build_frontend_service: (configFile: string) => void;
+    build_frontend_service: (configFile: string) => void | Promise<void>;
   };
 
   constructor({
@@ -29,13 +36,12 @@ export class CommandHandler extends InheritClass {
           const configPath = path.resolve(process.cwd(), configFile);
 
           // Parse the tsconfig file
-          const ts = require("typescript");
           const parsedCommandLine = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
             ...ts.sys,
-            onUnRecoverableConfigFileDiagnostic: diagnostic => {
+            onUnRecoverableConfigFileDiagnostic: (diagnostic: ts.Diagnostic) => {
               logger.warn(ts.formatDiagnostic(diagnostic, {
                 getCanonicalFileName: (fileName: string) => fileName,
-                getCurrentDirectory: ts.sys.getCurrentDirectory,
+                getCurrentDirectory: () => ts.sys.getCurrentDirectory(),
                 getNewLine: () => ts.sys.newLine,
               }));
               process.exit(1);
@@ -43,7 +49,7 @@ export class CommandHandler extends InheritClass {
           });
 
           if (!parsedCommandLine) {
-            logger.warn('Failed to parse tsconfig file');
+            logger.warn("Failed to parse tsconfig file");
             process.exit(1);
           }
 
@@ -58,19 +64,14 @@ export class CommandHandler extends InheritClass {
           });
 
           const emitResult = program.emit();
-          const allDiagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
+          const allDiagnostics = collectTypeScriptDiagnostics(program, emitResult, parsedCommandLine.errors);
+          reportTypeScriptDiagnostics(
+            allDiagnostics,
+            message => logger.error(message),
+            message => logger.warn(message)
+          );
 
-          allDiagnostics.forEach(diagnostic => {
-            if (diagnostic.file && diagnostic.start) {
-              const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-              const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n');
-              logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-            } else {
-              logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
-            }
-          });
-
-          if (emitResult.emitSkipped) {
+          if (hasTypeScriptErrors(allDiagnostics, emitResult.emitSkipped)) {
             logger.error("[build:frontend-service] TypeScript compilation failed");
             process.exit(1);
           }
@@ -80,16 +81,14 @@ export class CommandHandler extends InheritClass {
           // Step 2: Bundle with esbuild for CJS, ESM, and browser
           logger.info("[build:frontend-service] Bundling with esbuild...");
 
-          const esbuild = require("esbuild");
-
           // Find entry point - look for src/index.ts or main entry in tsconfig
-          const entryPoint = parsedCommandLine.fileNames.find(f => f.endsWith("index.ts")) || parsedCommandLine.fileNames[0];
+          const entryPoint = parsedCommandLine.fileNames.find((f: string) => f.endsWith("index.ts")) || parsedCommandLine.fileNames[0];
           if (!entryPoint) {
             logger.warn("No entry point found in tsconfig");
             process.exit(1);
           }
 
-          const baseSettings = {
+          const baseSettings: BuildOptions = {
             entryPoints: [entryPoint],
             bundle: true,
             format: "cjs" as const,
@@ -104,7 +103,7 @@ export class CommandHandler extends InheritClass {
             plugins: [],
           };
 
-          const cjsSettings = { ...baseSettings,
+          const cjsSettings: BuildOptions = { ...baseSettings,
             outdir: "public/cjs",
             platform: "node",
             outExtension: {
@@ -112,7 +111,7 @@ export class CommandHandler extends InheritClass {
             },
           };
 
-          const esmSettings = { ...baseSettings,
+          const esmSettings: BuildOptions = { ...baseSettings,
             outdir: "public/esm",
             format: "esm" as const,
             platform: "browser",
@@ -121,7 +120,7 @@ export class CommandHandler extends InheritClass {
             },
           };
 
-          const browserSettings = { ...baseSettings,
+          const browserSettings: BuildOptions = { ...baseSettings,
             outdir: "public/browser",
             format: "iife" as const,
             platform: "browser",
@@ -154,20 +153,16 @@ export class CommandHandler extends InheritClass {
           });
 
           const dtsResult = dtsProgram.emit();
-          const dtsDiagnostics = ts.getPreEmitDiagnostics(dtsProgram).concat(dtsResult.diagnostics);
+          const dtsDiagnostics = collectTypeScriptDiagnostics(dtsProgram, dtsResult);
+          reportTypeScriptDiagnostics(
+            dtsDiagnostics,
+            message => logger.error(message),
+            message => logger.warn(message)
+          );
 
-          dtsDiagnostics.forEach(diagnostic => {
-            if (diagnostic.file && diagnostic.start) {
-              const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-              const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n');
-              logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-            } else {
-              logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
-            }
-          });
-
-          if (dtsResult.emitSkipped) {
-            logger.warn("[build:frontend-service] Type declaration generation had errors");
+          if (hasTypeScriptErrors(dtsDiagnostics, dtsResult.emitSkipped)) {
+            logger.error("[build:frontend-service] Type declaration generation failed");
+            process.exit(1);
           } else {
             logger.info("[build:frontend-service] Type declarations generated");
           }
@@ -188,7 +183,7 @@ export class CommandHandler extends InheritClass {
       .allowExcessArguments(false)
       .description("Builds a QCObjects frontend service package (types + CJS + ESM + browser)")
       .action(function (configFile: string) {
-        commandHandler.choiceOption.build_frontend_service.call(commandHandler, configFile);
+        return commandHandler.choiceOption.build_frontend_service.call(commandHandler, configFile);
       });
 
     // Add alias
@@ -196,7 +191,7 @@ export class CommandHandler extends InheritClass {
       .allowExcessArguments(false)
       .description("Alias for build:frontend-service - Builds a QCObjects frontend service package")
       .action(function (configFile: string) {
-        commandHandler.choiceOption.build_frontend_service.call(commandHandler, configFile);
+        return commandHandler.choiceOption.build_frontend_service.call(commandHandler, configFile);
       });
 
     logger.debug("Loading command build:frontend-service... DONE.");

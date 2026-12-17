@@ -110,6 +110,7 @@
     "start": "qcobjects-shell",
     "test:ts-types": "node ./transpile.js ./tsconfig.jasmine.json",
     "test:jasmine": "npm run test:ts-types && npx ts-node --project ./tsconfig.jasmine.json ./node_modules/jasmine/bin/jasmine",
+    "test:consumer-types": "node ./scripts/test-consumer-types.cjs",
     "test": "(npm run lint && npm run test:jasmine)",
     "lint": "(npx -y eslint src/**/*.ts --fix )",
     "preversion": "npm cache verify && npm test",

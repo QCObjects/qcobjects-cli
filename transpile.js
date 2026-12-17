@@ -41,18 +41,27 @@ const program = ts.createProgram({
 // Emit the compiled files
 const emitResult = program.emit();
 
-// Report any diagnostics (errors or warnings)
-const allDiagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
+// Report configuration, pre-emit, and emit diagnostics with their real severity.
+const allDiagnostics = [
+  ...parsedCommandLine.errors,
+  ...ts.getPreEmitDiagnostics(program),
+  ...emitResult.diagnostics
+];
+const formatHost = {
+  getCanonicalFileName: fileName => fileName,
+  getCurrentDirectory: ts.sys.getCurrentDirectory,
+  getNewLine: () => ts.sys.newLine,
+};
 
 allDiagnostics.forEach(diagnostic => {
-  if (diagnostic.file) {
-    const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-    const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n');
-    console.error(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-  } else {
-    console.error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
-  }
+  console.error(ts.formatDiagnostic(diagnostic, formatHost));
 });
+
+const hasErrors = allDiagnostics.some(diagnostic => diagnostic.category === ts.DiagnosticCategory.Error);
+if (hasErrors || emitResult.emitSkipped) {
+  console.error("Process exiting with code '1'.");
+  process.exit(1);
+}
 
 // Check if any files were emitted
 const emittedFiles = emitResult.emittedFiles || [];
@@ -91,7 +100,4 @@ glob.sync('public/cjs/**/*.js').forEach(file => {
   }
 });
 
-// Exit with an appropriate code
-const exitCode = emitResult.emitSkipped ? 1 : 0;
-console.log(`Process exiting with code '${exitCode}'.`);
-process.exit(exitCode);
+console.log("Process exiting with code '0'.");

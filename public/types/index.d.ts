@@ -40,6 +40,13 @@ declare module "cli-commands-build-esbuild" {
         });
     }
 }
+declare module "typescript-diagnostics" {
+    import ts from "typescript";
+    export const collectTypeScriptDiagnostics: (program: ts.Program, emitResult: ts.EmitResult, configDiagnostics?: readonly ts.Diagnostic[]) => ts.Diagnostic[];
+    export const hasTypeScriptErrors: (diagnostics: readonly ts.Diagnostic[], emitSkipped?: boolean) => boolean;
+    export const formatTypeScriptDiagnostic: (diagnostic: ts.Diagnostic) => string;
+    export const reportTypeScriptDiagnostics: (diagnostics: readonly ts.Diagnostic[], reportError: (message: string) => void, reportWarning: (message: string) => void) => void;
+}
 declare module "cli-commands-build-frontend-component" {
     import { InheritClass } from "qcobjects";
     type FrontendComponentBuildOptions = {
@@ -62,7 +69,7 @@ declare module "cli-commands-build-frontend-service" {
     export class CommandHandler extends InheritClass {
         choiceOption: {
             [x: string]: any;
-            build_frontend_service: (configFile: string) => void;
+            build_frontend_service: (configFile: string) => void | Promise<void>;
         };
         constructor({ switchCommander }: {
             switchCommander: any;

@@ -33,7 +33,10 @@ var global = (() => {
     CommandHandler: () => CommandHandler
   });
   var import_node_path = __toESM(require("node:path"));
+  var import_esbuild = __toESM(require("esbuild"));
+  var import_typescript = __toESM(require("typescript"));
   var import_qcobjects = require("qcobjects");
+  var import_typescript_diagnostics = require("./typescript-diagnostics");
   class CommandHandler extends import_qcobjects.InheritClass {
     static {
       __name(this, "CommandHandler");
@@ -48,14 +51,13 @@ var global = (() => {
           try {
             import_qcobjects.logger.info(`[build:frontend-service] Building frontend service with config: ${configFile}...`);
             const configPath = import_node_path.default.resolve(process.cwd(), configFile);
-            const ts = require("typescript");
-            const parsedCommandLine = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
-              ...ts.sys,
+            const parsedCommandLine = import_typescript.default.getParsedCommandLineOfConfigFile(configPath, {}, {
+              ...import_typescript.default.sys,
               onUnRecoverableConfigFileDiagnostic: /* @__PURE__ */ __name((diagnostic) => {
-                import_qcobjects.logger.warn(ts.formatDiagnostic(diagnostic, {
+                import_qcobjects.logger.warn(import_typescript.default.formatDiagnostic(diagnostic, {
                   getCanonicalFileName: /* @__PURE__ */ __name((fileName) => fileName, "getCanonicalFileName"),
-                  getCurrentDirectory: ts.sys.getCurrentDirectory,
-                  getNewLine: /* @__PURE__ */ __name(() => ts.sys.newLine, "getNewLine")
+                  getCurrentDirectory: /* @__PURE__ */ __name(() => import_typescript.default.sys.getCurrentDirectory(), "getCurrentDirectory"),
+                  getNewLine: /* @__PURE__ */ __name(() => import_typescript.default.sys.newLine, "getNewLine")
                 }));
                 process.exit(1);
               }, "onUnRecoverableConfigFileDiagnostic")
@@ -67,28 +69,23 @@ var global = (() => {
             const outDir = parsedCommandLine.options.outDir || "public/cjs";
             const rootDir = parsedCommandLine.options.rootDir || "src";
             import_qcobjects.logger.info("[build:frontend-service] Compiling TypeScript...");
-            const program = ts.createProgram({
+            const program = import_typescript.default.createProgram({
               rootNames: parsedCommandLine.fileNames,
               options: parsedCommandLine.options
             });
             const emitResult = program.emit();
-            const allDiagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
-            allDiagnostics.forEach((diagnostic) => {
-              if (diagnostic.file && diagnostic.start) {
-                const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-                const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-                import_qcobjects.logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-              } else {
-                import_qcobjects.logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-              }
-            });
-            if (emitResult.emitSkipped) {
+            const allDiagnostics = (0, import_typescript_diagnostics.collectTypeScriptDiagnostics)(program, emitResult, parsedCommandLine.errors);
+            (0, import_typescript_diagnostics.reportTypeScriptDiagnostics)(
+              allDiagnostics,
+              (message) => import_qcobjects.logger.error(message),
+              (message) => import_qcobjects.logger.warn(message)
+            );
+            if ((0, import_typescript_diagnostics.hasTypeScriptErrors)(allDiagnostics, emitResult.emitSkipped)) {
               import_qcobjects.logger.error("[build:frontend-service] TypeScript compilation failed");
               process.exit(1);
             }
             import_qcobjects.logger.info("[build:frontend-service] TypeScript compilation completed");
             import_qcobjects.logger.info("[build:frontend-service] Bundling with esbuild...");
-            const esbuild = require("esbuild");
             const entryPoint = parsedCommandLine.fileNames.find((f) => f.endsWith("index.ts")) || parsedCommandLine.fileNames[0];
             if (!entryPoint) {
               import_qcobjects.logger.warn("No entry point found in tsconfig");
@@ -135,9 +132,9 @@ var global = (() => {
               },
               globalName: "QCObjectsService"
             };
-            await esbuild.build(cjsSettings);
-            await esbuild.build(esmSettings);
-            await esbuild.build(browserSettings);
+            await import_esbuild.default.build(cjsSettings);
+            await import_esbuild.default.build(esmSettings);
+            await import_esbuild.default.build(browserSettings);
             import_qcobjects.logger.info("[build:frontend-service] Bundling completed");
             import_qcobjects.logger.info("[build:frontend-service] Generating type declarations...");
             const dtsConfig = {
@@ -147,23 +144,20 @@ var global = (() => {
               outDir: "public/types",
               rootDir
             };
-            const dtsProgram = ts.createProgram({
+            const dtsProgram = import_typescript.default.createProgram({
               rootNames: parsedCommandLine.fileNames,
               options: dtsConfig
             });
             const dtsResult = dtsProgram.emit();
-            const dtsDiagnostics = ts.getPreEmitDiagnostics(dtsProgram).concat(dtsResult.diagnostics);
-            dtsDiagnostics.forEach((diagnostic) => {
-              if (diagnostic.file && diagnostic.start) {
-                const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-                const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-                import_qcobjects.logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-              } else {
-                import_qcobjects.logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-              }
-            });
-            if (dtsResult.emitSkipped) {
-              import_qcobjects.logger.warn("[build:frontend-service] Type declaration generation had errors");
+            const dtsDiagnostics = (0, import_typescript_diagnostics.collectTypeScriptDiagnostics)(dtsProgram, dtsResult);
+            (0, import_typescript_diagnostics.reportTypeScriptDiagnostics)(
+              dtsDiagnostics,
+              (message) => import_qcobjects.logger.error(message),
+              (message) => import_qcobjects.logger.warn(message)
+            );
+            if ((0, import_typescript_diagnostics.hasTypeScriptErrors)(dtsDiagnostics, dtsResult.emitSkipped)) {
+              import_qcobjects.logger.error("[build:frontend-service] Type declaration generation failed");
+              process.exit(1);
             } else {
               import_qcobjects.logger.info("[build:frontend-service] Type declarations generated");
             }
@@ -177,10 +171,10 @@ var global = (() => {
       const commandHandler = this;
       import_qcobjects.logger.debug("Loading command build:frontend-service...");
       switchCommander.program.command("build:frontend-service <configFile>").allowExcessArguments(false).description("Builds a QCObjects frontend service package (types + CJS + ESM + browser)").action(function(configFile) {
-        commandHandler.choiceOption.build_frontend_service.call(commandHandler, configFile);
+        return commandHandler.choiceOption.build_frontend_service.call(commandHandler, configFile);
       });
       switchCommander.program.command("build:fs <configFile>").allowExcessArguments(false).description("Alias for build:frontend-service - Builds a QCObjects frontend service package").action(function(configFile) {
-        commandHandler.choiceOption.build_frontend_service.call(commandHandler, configFile);
+        return commandHandler.choiceOption.build_frontend_service.call(commandHandler, configFile);
       });
       import_qcobjects.logger.debug("Loading command build:frontend-service... DONE.");
     }

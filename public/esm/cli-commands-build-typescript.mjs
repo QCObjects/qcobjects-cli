@@ -3,6 +3,11 @@ var __name = (target, value) => __defProp(target, "name", { value, configurable:
 import path from "node:path";
 import ts from "typescript";
 import { Package, InheritClass, logger } from "qcobjects";
+import {
+  collectTypeScriptDiagnostics,
+  hasTypeScriptErrors,
+  reportTypeScriptDiagnostics
+} from "./typescript-diagnostics.mjs";
 class CommandHandler extends InheritClass {
   static {
     __name(this, "CommandHandler");
@@ -22,7 +27,7 @@ class CommandHandler extends InheritClass {
             onUnRecoverableConfigFileDiagnostic: /* @__PURE__ */ __name((diagnostic) => {
               logger.warn(ts.formatDiagnostic(diagnostic, {
                 getCanonicalFileName: /* @__PURE__ */ __name((fileName) => fileName, "getCanonicalFileName"),
-                getCurrentDirectory: ts.sys.getCurrentDirectory,
+                getCurrentDirectory: /* @__PURE__ */ __name(() => ts.sys.getCurrentDirectory(), "getCurrentDirectory"),
                 getNewLine: /* @__PURE__ */ __name(() => ts.sys.newLine, "getNewLine")
               }));
               process.exit(1);
@@ -37,22 +42,18 @@ class CommandHandler extends InheritClass {
             options: parsedCommandLine.options
           });
           const emitResult = program.emit();
-          const allDiagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
-          allDiagnostics.forEach((diagnostic) => {
-            if (diagnostic.file && diagnostic.start) {
-              const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
-              const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-              logger.warn(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-            } else {
-              logger.warn(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-            }
-          });
+          const allDiagnostics = collectTypeScriptDiagnostics(program, emitResult, parsedCommandLine.errors);
+          reportTypeScriptDiagnostics(
+            allDiagnostics,
+            (message) => logger.error(message),
+            (message) => logger.warn(message)
+          );
           const emittedFiles = emitResult.emittedFiles || [];
           if (emittedFiles.length > 0) {
             logger.info("Emitted files:");
             emittedFiles.forEach((file) => logger.info(file));
           }
-          const exitCode = emitResult.emitSkipped ? 1 : 0;
+          const exitCode = hasTypeScriptErrors(allDiagnostics, emitResult.emitSkipped) ? 1 : 0;
           logger.info(`Process completed with code '${exitCode}'.`);
           if (exitCode !== 0) {
             process.exit(exitCode);
