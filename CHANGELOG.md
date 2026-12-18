@@ -2,6 +2,10 @@
 
 This is an automatic Changelog history of versions generated using the command: **qcobjects v-changelog > CHANGELOG.md**
 
+## v2.9.4
+
+	- Add the FOSSA license-scan shield and large license report to the README
+
 ## v2.9.3
 
 	- Fail TypeScript builds on configuration, pre-emit and emit Error
